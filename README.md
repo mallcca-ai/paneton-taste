@@ -53,8 +53,7 @@ supabase/
 3. Atajo: copia todo el contenido de [`supabase/setup.sql`](supabase/setup.sql) (esquema + 10 panetones), pégalo y pulsa **Run**. Listo.
    Alternativa en dos pasos: primero [`supabase/schema.sql`](supabase/schema.sql) y luego [`supabase/seed.sql`](supabase/seed.sql) (en el seed puedes editar los panetones antes de ejecutarlo).
    ⚠ `seed.sql` / `setup.sql` borran los panetones, usuarios registrados y votos que existan. Úsalos para la carga inicial o para empezar de cero. Si cambias el seed, regenera `setup.sql` uniendo `schema.sql` + `seed.sql`.
-   ⚠ `seed.sql` borra los panetones y votos que existan. Úsalo para la carga inicial o para empezar de cero.
-5. Copia tus credenciales desde **Project Settings → API** (o **API Keys**):
+4. Copia tus credenciales desde **Project Settings → API** (o **API Keys**):
    - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
    - **anon public key** (o la **publishable key** en proyectos nuevos) → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
