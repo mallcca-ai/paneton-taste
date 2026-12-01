@@ -107,10 +107,10 @@ button {
 
 @keyframes snow {
   from {
-    transform: translate3d(0, -12px, 0);
+    transform: translate3d(0, -16px, 0);
   }
   to {
-    transform: translate3d(14px, 420px, 0);
+    transform: translate3d(20px, calc(100vh + 20px), 0);
   }
 }
 @keyframes sheetUp {
@@ -400,8 +400,9 @@ button {
 
 /* Nieve */
 .snow {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 30;
   pointer-events: none;
   overflow: hidden;
 }
@@ -410,7 +411,8 @@ button {
   position: absolute;
   top: 0;
   border-radius: 50%;
-  background: rgba(247, 242, 231, 0.55);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 3px rgba(28, 33, 30, 0.16);
   animation-name: snow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -418,7 +420,8 @@ button {
 }
 
 .flake-gold {
-  background: rgba(214, 182, 118, 0.8);
+  background: rgba(201, 164, 98, 0.85);
+  box-shadow: 0 0 3px rgba(176, 141, 74, 0.25);
 }
 
 /* Banderín festoneado */
@@ -1207,9 +1210,11 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
   .flake {
     animation: none !important;
-    opacity: 0.6;
   }
   .thanks-badge,
   .sheet,
@@ -1230,6 +1235,7 @@ button {
   body {
     background: #fff !important;
   }
+  .snow,
   .site-header,
   .site-footer,
   .qr-side,

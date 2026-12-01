@@ -1,14 +1,17 @@
 /**
- * Nieve del hero: 26 copos con tamaño, duración, posición y desfase deterministas
- * (misma fórmula que el diseño de referencia), animados solo con CSS.
+ * Nieve de página completa: 52 copos con tamaño, duración, posición y desfase
+ * deterministas, animados solo con CSS sobre todo el viewport.
  */
-const COPOS = Array.from({ length: 26 }, (_, i) => ({
-  tam: 2 + ((i * 7) % 4),
-  dur: 7 + ((i * 13) % 9),
-  izq: (i * 37) % 100,
-  desfase: -((i * 1.7) % (7 + ((i * 13) % 9))),
-  dorado: i % 4 === 0,
-}));
+const COPOS = Array.from({ length: 52 }, (_, i) => {
+  const dur = 9 + ((i * 13) % 9);
+  return {
+    tam: 3 + ((i * 7) % 4),
+    dur,
+    izq: (i * 37) % 100,
+    desfase: -((i * 1.7) % dur),
+    dorado: i % 3 === 0,
+  };
+});
 
 export default function Snow() {
   return (

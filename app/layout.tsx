@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Header from "@/components/Header";
+import Snow from "@/components/Snow";
 import { EVENTO } from "@/lib/config";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href={FUENTES} />
       </head>
       <body>
+        <Snow />
         <Header />
         <main className="container">{children}</main>
         <footer className="site-footer">
