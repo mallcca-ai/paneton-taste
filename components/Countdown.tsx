@@ -33,7 +33,7 @@ export default function Countdown({ restante }: { restante: number }) {
         <strong>{APERTURA_TEXTO}</strong> <span className="muted">(hora de Lima)</span>
       </p>
       <p className="reg-help">
-        Vuelve a esta página a esa hora: podrás elegir tu seudónimo y calificar los 10 panetones del 1 al 10.
+        Vuelve a esta página a esa hora: podrás elegir tu seudónimo y calificar cada panetón del 1 al 10.
       </p>
     </section>
   );

@@ -1,14 +1,13 @@
 # 🎄 Panetón Taste — App de votación
 
 Aplicación web (Next.js + Supabase) para votar por el panetón favorito en la cata navideña de la oficina.
-Diseñada primero para celular: se abre al escanear un QR y muestra al instante los panetones disponibles.
+Diseñada primero para celular: se abre al escanear un QR, se elige un seudónimo y se califica cada panetón.
 
 | Ruta         | Para qué sirve                                                                          |
 | ------------- | --------------------------------------------------------------------------------------- |
 | `/`           | Portada: cuenta regresiva hasta la apertura (2 dic 2026, 4:00 p. m., hora de Lima). Después: Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
 | `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se pone una nota del 1 al 10 a cada uno; se guarda al tocar y se puede cambiar. |
 | `/resultados` | Ranking en vivo por **promedio** de notas (Supabase Realtime + refresco automático cada 15 s).    |
-| `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible, apuntando a `/`. |
 
 **Registro y notas**
 
@@ -25,7 +24,7 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 
 ## Cuenta regresiva y acceso de prueba
 
-- Hasta la hora de apertura, `/` solo muestra el contador; `/votar` y `/resultados` redirigen a `/`. `/qr` siempre está disponible para imprimir el QR con anticipación.
+- Hasta la hora de apertura, `/` solo muestra el contador; `/votar` y `/resultados` redirigen a `/`. El QR para la mesa se genera aparte (ver sección d).
 - A la hora indicada, la portada pasa sola a la pantalla de registro, sin recargar.
 - La fecha está en `NEXT_PUBLIC_FECHA_APERTURA` (ISO con zona horaria, por defecto `2026-12-02T16:00:00-05:00`). Para cambiarla, edita la variable (en `.env.local` y en Vercel) y vuelve a desplegar.
 - **Acceso de prueba para el organizador:** define `NEXT_PUBLIC_ACCESO_PRUEBA=un-codigo` y abre `https://TU-APP/?acceso=un-codigo` una vez en tu navegador. Desde entonces ese navegador se salta el contador y puede registrarse y votar (aparece la etiqueta "MODO PRUEBA"). `/?acceso=salir` lo desactiva.
@@ -53,7 +52,6 @@ app/
   page.tsx              /  → portada y registro de usuario (LandingClient.tsx)
   votar/                /votar → votación (VotingClient.tsx)
   resultados/           /resultados
-  qr/                   /qr
   globals.css           Estilos (paleta crema, verde pino, arándano, dorado)
 components/             Header, Hero, Snow (nieve), Ornament, ConfigNotice
 lib/
@@ -111,7 +109,6 @@ Edita `.env.local`:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-o-publishable-key
-NEXT_PUBLIC_SITE_URL=
 ```
 
 ```bash
@@ -155,7 +152,6 @@ Para probar desde tu celular en la misma red Wi-Fi: `npm run dev -- -H 0.0.0.0` 
    | ------------------------------- | ------------------------------------------------ |
    | `NEXT_PUBLIC_SUPABASE_URL`      | Project URL de Supabase                          |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key                           |
-   | `NEXT_PUBLIC_SITE_URL`          | (opcional) `https://paneton-taste.vercel.app`    |
    | `NEXT_PUBLIC_FECHA_APERTURA`    | (opcional) `2026-12-02T16:00:00-05:00`            |
    | `NEXT_PUBLIC_ACCESO_PRUEBA`     | (opcional) tu código de acceso de prueba         |
 
@@ -164,17 +160,24 @@ Para probar desde tu celular en la misma red Wi-Fi: `npm run dev -- -H 0.0.0.0` 
 
 ---
 
-## (d) Generar e imprimir el QR del evento
+## (d) Generar e imprimir el QR para la mesa
 
-1. Abre `https://TU-APP.vercel.app/qr` **en la URL de producción** (no en localhost; si no, el QR apuntaría a tu computadora).
-2. Revisa que la URL mostrada sea la correcta. Puedes editarla en el campo de texto; el QR se regenera al instante.
-3. Elige una opción:
-   - **Descargar PNG** (1200 × 1200 px): para pegar en una presentación, un correo o Teams.
-   - **Descargar SVG**: vectorial, ideal para imprentas o carteles grandes.
-   - **Imprimir**: genera un póster A4 con título, QR y la frase "Escanea y vota". En el diálogo de impresión, desactiva encabezados y pies de página.
-4. **Prueba el QR** con dos o tres celulares distintos antes del evento. Luego reinicia los votos de prueba con el SQL de la sección (a).
+La app ya no tiene página de QR: se genera con un script y queda listo para imprimir en la carpeta [`imprimible/`](imprimible/).
 
-**Consejo para el día del evento:** proyecta `/resultados` en una pantalla. Se actualiza en vivo a medida que llegan los votos.
+```bash
+npm run qr                          # apunta a https://paneton-taste.vercel.app
+npm run qr -- https://otra-url.app  # si cambias de dominio
+```
+
+Archivos generados:
+
+| Archivo | Uso |
+| ------- | --- |
+| `imprimible/qr-mesa.pdf` | **Para imprimir.** Página 1: una tarjeta grande (A4). Página 2: cuatro tarjetas A6 para recortar con líneas guía. |
+| `imprimible/qr-mesa.html` | Misma versión en HTML (si prefieres imprimir desde el navegador: A4, sin márgenes, con "gráficos de fondo"). |
+| `imprimible/qr.png` / `qr.svg` | Solo el código QR (PNG 1200 px y vectorial), para insertarlo en otro diseño. |
+
+Consejos: imprime a 100 % de escala (sin "ajustar a página"), en papel mate si es posible, y **prueba el QR con dos o tres celulares** antes del evento. Antes de la apertura, el QR mostrará la cuenta regresiva.
 
 ---
 
