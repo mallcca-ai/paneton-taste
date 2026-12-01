@@ -11,10 +11,12 @@ import { useVotante } from "@/lib/useVotante";
 import { getVoterId, normalizarUsername, USERNAME_REGEX } from "@/lib/voter";
 
 const MENSAJES: Record<string, string> = {
-  usuario_existe: "Ese usuario ya está registrado. Elige otro nombre.",
+  usuario_existe: "Ese seudónimo ya está en uso. Elige otro.",
   usuario_invalido: "Usa de 3 a 24 caracteres: letras, números, espacios, punto, guion o guion bajo.",
-  datos_invalidos: "Escribe un nombre de usuario válido.",
+  datos_invalidos: "Escribe un seudónimo válido.",
 };
+
+const SUGERENCIAS = ["El Grinch", "Santa Claus", "Rodolfo", "Duende Goloso", "Mr. Panetón"];
 
 export default function LandingClient() {
   const router = useRouter();
@@ -52,7 +54,7 @@ export default function LandingClient() {
         setMensaje(MENSAJES[res.codigo] ?? MENSAJES.datos_invalidos);
       }
     } catch {
-      setMensaje("No se pudo registrar tu usuario. Revisa tu conexión e inténtalo otra vez.");
+      setMensaje("No se pudo registrar tu seudónimo. Revisa tu conexión e inténtalo otra vez.");
     } finally {
       setEnviando(false);
     }
@@ -73,12 +75,12 @@ export default function LandingClient() {
       ) : (
         <form className="reg-card" onSubmit={registrar} noValidate>
           <span className="mono-label">PASO 1 DE 2</span>
-          <h2>Primero, dinos quién eres</h2>
+          <h2>Elige tu seudónimo</h2>
           <p className="reg-help">
-            Elige un nombre de usuario para votar. Se registra en el momento y cada nombre es único.
+            No necesitas dar tu nombre real: inventa un apodo divertido para votar. Se registra en el momento y no puede repetirse.
           </p>
           <label className="field">
-            <span>Nombre de usuario</span>
+            <span>Tu seudónimo</span>
             <input
               type="text"
               value={username}
@@ -86,7 +88,7 @@ export default function LandingClient() {
                 setUsername(ev.target.value);
                 setMensaje(null);
               }}
-              placeholder="p. ej. maria.lopez"
+              placeholder="p. ej. El Grinch"
               autoComplete="nickname"
               autoCapitalize="none"
               autoCorrect="off"
@@ -96,6 +98,21 @@ export default function LandingClient() {
               autoFocus
             />
           </label>
+          <div className="chips-row" aria-label="Ideas de seudónimo">
+            {SUGERENCIAS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="chip-btn"
+                onClick={() => {
+                  setUsername(s);
+                  setMensaje(null);
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
           {mensaje && (
             <span className="sheet-error" role="alert">
               {mensaje}
@@ -104,7 +121,7 @@ export default function LandingClient() {
           <button type="submit" className="btn btn-pine btn-lg btn-block" disabled={enviando || username.trim().length === 0}>
             {enviando ? "Registrando…" : "Entrar a votar"}
           </button>
-          <p className="sheet-note">Solo usamos tu usuario para garantizar un voto por persona.</p>
+          <p className="sheet-note">Solo sirve para garantizar un voto por persona. Tu voto no se muestra con tu seudónimo.</p>
         </form>
       )}
       <p className="tagline">✦ Keep calm and taste on ✦</p>

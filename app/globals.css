@@ -1295,3 +1295,24 @@ button {
   min-height: 260px;
   margin: 24px auto 0;
 }
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.chip-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  border-color: var(--gold);
+}

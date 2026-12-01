@@ -5,18 +5,18 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 
 | Ruta         | Para qué sirve                                                                          |
 | ------------- | --------------------------------------------------------------------------------------- |
-| `/`           | Portada. Paso 1: la persona escribe su **nombre de usuario** y se registra en el momento. |
+| `/`           | Portada. Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
 | `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se toca uno, se confirma y se registra el voto. |
 | `/resultados` | Ranking en vivo (Supabase Realtime + refresco automático cada 15 s como respaldo).      |
 | `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible, apuntando a `/`. |
 
 **Registro y control de votos**
 
-1. No hay usuarios previos: cada persona escribe un nombre de usuario (3–24 caracteres) y queda registrada en la tabla `votantes`. Los nombres son únicos sin distinguir mayúsculas.
+1. No hay usuarios previos: cada persona elige un seudónimo (3–24 caracteres, no hace falta su nombre real) y queda registrada en la tabla `votantes`. Los seudónimos son únicos sin distinguir mayúsculas.
 2. El navegador guarda solo un identificador anónimo (UUID) en `localStorage`. El estado (usuario registrado y voto emitido) se consulta siempre en Supabase.
 3. La tabla `votos` tiene `UNIQUE (voter_id)`: la base rechaza un segundo voto del mismo votante aunque lleguen dos clics a la vez.
 4. Registrar usuario, consultar estado y votar se hacen con funciones RPC (`registrar_votante`, `mi_estado`, `votar`). `votar` inserta el voto e incrementa el contador (`total_votos = total_votos + 1`) en una sola transacción, sin condiciones de carrera.
-5. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `votos` directamente, así que los nombres de usuario no se exponen.
+5. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `votos` directamente, así que los seudónimos no se exponen.
 
 > Es una votación amistosa: alguien que borre los datos del navegador podría registrarse con otro nombre y votar de nuevo. Para una oficina es suficiente.
 
