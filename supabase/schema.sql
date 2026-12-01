@@ -63,6 +63,10 @@ create policy "Panetones activos visibles para todos"
 
 -- Sin políticas en votantes ni votos => anon/authenticated no pueden leerlos ni escribirlos.
 
+-- Permisos de tabla: solo lectura de panetones (RLS filtra a los activos).
+-- Los proyectos nuevos de Supabase ya no conceden SELECT automáticamente a anon.
+grant usage on schema public to anon, authenticated;
+grant select on public.panetones to anon, authenticated;
 revoke insert, update, delete on public.panetones from anon, authenticated;
 revoke all on public.votantes from anon, authenticated;
 revoke all on public.votos    from anon, authenticated;
