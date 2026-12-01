@@ -1441,3 +1441,86 @@ button {
   color: #f7f2e7;
   font-weight: 700;
 }
+
+/* ---------------- Cuenta regresiva ---------------- */
+
+.countdown {
+  max-width: 560px;
+  margin: 24px auto 0;
+  padding: 26px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px rgba(28, 33, 30, 0.08);
+}
+
+.countdown h2 {
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.1;
+}
+
+.countdown-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.countdown-box {
+  padding: 14px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--pine);
+  color: var(--pine-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(201, 164, 98, 0.7);
+}
+
+.countdown-num {
+  font: 400 clamp(32px, 10vw, 46px) / 1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.14em;
+  color: #d6b676;
+}
+
+.countdown-when {
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.countdown-when .muted {
+  text-transform: none;
+}
+
+.test-note,
+.test-badge {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--cran);
+}
+
+.test-note {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.test-badge {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px dashed var(--cran);
+  border-radius: 3px;
+  white-space: nowrap;
+}

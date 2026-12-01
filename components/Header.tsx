@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useApertura } from "@/lib/apertura";
 import { EVENTO } from "@/lib/config";
 
 const ENLACES = [
@@ -12,6 +13,8 @@ const ENLACES = [
 
 export default function Header() {
   const ruta = usePathname();
+  const ap = useApertura();
+  const enlaces = ap.puedePasar ? ENLACES : ENLACES.filter((e) => e.href === "/qr");
 
   return (
     <header className="site-header">
@@ -28,9 +31,10 @@ export default function Header() {
             <span className="brand-edition">{EVENTO.edicion}</span>
           </span>
         </Link>
+        {ap.prueba && !ap.abierto && <span className="test-badge">MODO PRUEBA</span>}
       </div>
       <nav className="header-nav" aria-label="Secciones">
-        {ENLACES.map((e) => (
+        {enlaces.map((e) => (
           <Link
             key={e.href}
             href={e.href}

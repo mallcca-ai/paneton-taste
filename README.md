@@ -5,7 +5,7 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 
 | Ruta         | Para qué sirve                                                                          |
 | ------------- | --------------------------------------------------------------------------------------- |
-| `/`           | Portada. Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
+| `/`           | Portada: cuenta regresiva hasta la apertura (2 dic 2026, 4:00 p. m., hora de Lima). Después: Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
 | `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se pone una nota del 1 al 10 a cada uno; se guarda al tocar y se puede cambiar. |
 | `/resultados` | Ranking en vivo por **promedio** de notas (Supabase Realtime + refresco automático cada 15 s).    |
 | `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible, apuntando a `/`. |
@@ -20,6 +20,28 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 6. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `calificaciones` directamente, así que los seudónimos y las notas individuales no se exponen.
 
 > Es una votación amistosa: alguien que borre los datos del navegador podría registrarse con otro seudónimo y calificar de nuevo. Para una oficina es suficiente.
+
+---
+
+## Cuenta regresiva y acceso de prueba
+
+- Hasta la hora de apertura, `/` solo muestra el contador; `/votar` y `/resultados` redirigen a `/`. `/qr` siempre está disponible para imprimir el QR con anticipación.
+- A la hora indicada, la portada pasa sola a la pantalla de registro, sin recargar.
+- La fecha está en `NEXT_PUBLIC_FECHA_APERTURA` (ISO con zona horaria, por defecto `2026-12-02T16:00:00-05:00`). Para cambiarla, edita la variable (en `.env.local` y en Vercel) y vuelve a desplegar.
+- **Acceso de prueba para el organizador:** define `NEXT_PUBLIC_ACCESO_PRUEBA=un-codigo` y abre `https://TU-APP/?acceso=un-codigo` una vez en tu navegador. Desde entonces ese navegador se salta el contador y puede registrarse y votar (aparece la etiqueta "MODO PRUEBA"). `/?acceso=salir` lo desactiva.
+- El control de la fecha ocurre en el navegador (usa el reloj del dispositivo) y el código viaja en el JavaScript público: sirve para ordenar el evento, no es una barrera de seguridad.
+- Los datos de prueba quedan en la base. Antes del evento, límpialos con `supabase/seed.sql` (borra todo) o con el bloque de limpieza comentado al final de ese archivo.
+
+---
+
+## Capacidad (20 personas a la vez)
+
+Una simulación con 20 personas simultáneas (200 notas lanzadas en el mismo instante, nombres repetidos y dobles envíos) no produjo errores ni duplicados, y los contadores quedaron consistentes. Puntos a tener en cuenta:
+
+- **Supabase gratis** pausa el proyecto tras 7 días sin actividad: entra al panel o abre la app unos días antes del evento.
+- **Vercel Hobby** es para uso personal/no comercial; para un evento de empresa, revisa su política o usa un plan Pro.
+- Las páginas son estáticas y las escrituras son funciones SQL cortas: 20 personas son una carga mínima para ambos.
+- Si el Wi-Fi de la oficina bloquea WebSockets, el ranking se sigue actualizando cada 15 s.
 
 ---
 
@@ -134,6 +156,8 @@ Para probar desde tu celular en la misma red Wi-Fi: `npm run dev -- -H 0.0.0.0` 
    | `NEXT_PUBLIC_SUPABASE_URL`      | Project URL de Supabase                          |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key                           |
    | `NEXT_PUBLIC_SITE_URL`          | (opcional) `https://paneton-taste.vercel.app`    |
+   | `NEXT_PUBLIC_FECHA_APERTURA`    | (opcional) `2026-12-02T16:00:00-05:00`            |
+   | `NEXT_PUBLIC_ACCESO_PRUEBA`     | (opcional) tu código de acceso de prueba         |
 
 5. Pulsa **Deploy**. Si añades o cambias variables después, ve a **Deployments → ⋯ → Redeploy**: las variables `NEXT_PUBLIC_*` se incorporan al compilar.
 6. (Opcional) En **Settings → Domains** puedes asignar un dominio más corto o fácil de recordar.

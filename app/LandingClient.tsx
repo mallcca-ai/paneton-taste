@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
+import Countdown from "@/components/Countdown";
 import Hero from "@/components/Hero";
+import { useApertura } from "@/lib/apertura";
 import { getSupabase } from "@/lib/supabase";
 import type { RegistroResultado } from "@/lib/types";
 import { useVotante } from "@/lib/useVotante";
@@ -17,7 +19,7 @@ const MENSAJES: Record<string, string> = {
 
 const SUGERENCIAS = ["El Grinch", "Santa Claus", "Rodolfo", "Duende Goloso", "Mr. Panetón"];
 
-export default function LandingClient() {
+function Registro() {
   const router = useRouter();
   const { estado, error } = useVotante();
   const [username, setUsername] = useState("");
@@ -59,12 +61,8 @@ export default function LandingClient() {
     }
   }
 
-  const chips = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10"];
-
   return (
     <>
-      <Hero chips={chips} />
-
       {error ? (
         <div style={{ marginTop: 20 }}>
           <ConfigNotice error={error} />
@@ -122,6 +120,32 @@ export default function LandingClient() {
           </button>
           <p className="sheet-note">Solo sirve para que cada persona tenga sus propias notas. Tu seudónimo no se muestra en el ranking.</p>
         </form>
+      )}
+    </>
+  );
+}
+
+const CHIPS = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10"];
+
+export default function LandingClient() {
+  const ap = useApertura();
+
+  return (
+    <>
+      <Hero chips={CHIPS} />
+      {!ap.listo ? (
+        <div className="skeleton reg-skeleton" aria-busy="true" />
+      ) : ap.puedePasar ? (
+        <>
+          {ap.prueba && !ap.abierto && (
+            <p className="test-note" role="status">
+              MODO PRUEBA · la votación aún no está abierta al público
+            </p>
+          )}
+          <Registro />
+        </>
+      ) : (
+        <Countdown restante={ap.restante} />
       )}
       <p className="tagline">✦ Keep calm and taste on ✦</p>
     </>

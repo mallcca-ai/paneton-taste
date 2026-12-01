@@ -1,6 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
+import { useApertura } from "@/lib/apertura";
 import { NOTA_MAX, porRanking, promedio } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
 import { useVotante } from "@/lib/useVotante";
@@ -8,10 +11,17 @@ import { useVotante } from "@/lib/useVotante";
 const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(2));
 
 export default function ResultsClient() {
+  const router = useRouter();
+  const ap = useApertura();
   const { panetones, cargando, error, enVivo } = usePanetones({ live: true });
   const { estado } = useVotante();
   const misNotas = estado?.registrado ? estado.calificaciones : {};
 
+  useEffect(() => {
+    if (ap.listo && !ap.puedePasar) router.replace("/");
+  }, [ap.listo, ap.puedePasar, router]);
+
+  if (!ap.listo || !ap.puedePasar) return <div className="skeleton" style={{ minHeight: 320 }} />;
   if (error) return <ConfigNotice error={error} />;
 
   const totalNotas = panetones.reduce((s, p) => s + p.total_votos, 0);

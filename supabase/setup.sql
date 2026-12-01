@@ -330,3 +330,13 @@ insert into public.panetones (nombre, descripcion, orden) values
 
 -- Revisar resultados / integridad:
 -- select * from public.auditoria_votos;
+
+-- Limpiar SOLO los usuarios de simulación (prefijo SIM-) y recalcular contadores:
+-- delete from public.votantes where username like 'SIM-%';
+-- update public.panetones p
+--    set total_votos = coalesce(s.n, 0), suma_puntos = coalesce(s.t, 0)
+--   from (select p2.id, count(c.id) as n, sum(c.puntaje) as t
+--           from public.panetones p2
+--           left join public.calificaciones c on c.paneton_id = p2.id
+--          group by p2.id) s
+--  where s.id = p.id;

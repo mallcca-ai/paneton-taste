@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import Hero from "@/components/Hero";
+import { useApertura } from "@/lib/apertura";
 import { getSupabase } from "@/lib/supabase";
 import { NOTA_MAX, NOTA_MIN, type CalificarResultado, type Paneton } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
@@ -16,12 +17,18 @@ const numero = (p: Paneton, i: number) => p.orden || i + 1;
 
 export default function VotingClient() {
   const router = useRouter();
+  const ap = useApertura();
   const { panetones, cargando, error } = usePanetones();
   const { estado, error: errorEstado, setEstado } = useVotante();
   const [guardando, setGuardando] = useState<Set<number>>(new Set());
   const [errores, setErrores] = useState<Record<number, string>>({});
 
   const registrado = estado?.registrado === true ? estado : null;
+
+  // Antes de la apertura (y sin acceso de prueba) solo existe la cuenta regresiva.
+  useEffect(() => {
+    if (ap.listo && !ap.puedePasar) router.replace("/");
+  }, [ap.listo, ap.puedePasar, router]);
 
   // Sin registro => volver a la portada para elegir el seudónimo.
   useEffect(() => {
@@ -80,6 +87,8 @@ export default function VotingClient() {
     `NOTA ${NOTA_MIN} A ${NOTA_MAX}`,
   ];
   const fallo = error ?? errorEstado;
+
+  if (!ap.listo || !ap.puedePasar) return <Hero chips={chips} />;
 
   if (fallo) {
     return (
