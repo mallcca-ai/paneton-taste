@@ -87,7 +87,7 @@ export default function QrClient() {
           <div className="poster-rule" />
           <div className="poster-foot">
             <span>UN VOTO POR PERSONA</span>
-            <span>SIN REGISTRO · 20 S</span>
+            <span>LISTO EN 20 S</span>
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function QrClient() {
           <span className="mono-label">ACCESO RÁPIDO</span>
           <h1>Código QR del evento</h1>
           <p className="lead">
-            Imprime la tarjeta y colócala en la mesa de degustación. Al escanearla se abre directamente la votación.
+            Imprime la tarjeta y colócala en la mesa de degustación. Al escanearla se abre la portada: eligen su usuario y votan.
           </p>
         </div>
         <label className="field">

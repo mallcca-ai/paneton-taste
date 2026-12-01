@@ -1,7 +1,4 @@
 const VOTER_KEY = "paneton-taste:voter-id";
-const VOTE_KEY = "paneton-taste:voto";
-
-export type VotoGuardado = { panetonId: number; nombre: string; fecha: string };
 
 function uuidV4(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -16,7 +13,7 @@ function uuidV4(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/** Identificador anónimo y persistente de este navegador. */
+/** Identificador anónimo y persistente de este navegador (se guarda en localStorage). */
 export function getVoterId(): string {
   let id = localStorage.getItem(VOTER_KEY);
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
@@ -26,17 +23,9 @@ export function getVoterId(): string {
   return id;
 }
 
-export function getVotoGuardado(): VotoGuardado | null {
-  try {
-    const raw = localStorage.getItem(VOTE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as VotoGuardado;
-    return typeof parsed.panetonId === "number" ? parsed : null;
-  } catch {
-    return null;
-  }
-}
+/** Reglas de nombre de usuario (la base de datos aplica las mismas). */
+export const USERNAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9._ -]{3,24}$/;
 
-export function guardarVoto(voto: VotoGuardado): void {
-  localStorage.setItem(VOTE_KEY, JSON.stringify(voto));
+export function normalizarUsername(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ");
 }

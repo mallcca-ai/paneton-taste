@@ -3,20 +3,22 @@
 Aplicación web (Next.js + Supabase) para votar por el panetón favorito en la cata navideña de la oficina.
 Diseñada primero para celular: se abre al escanear un QR y muestra al instante los panetones disponibles.
 
-| Ruta          | Para qué sirve                                                                   |
-| ------------- | -------------------------------------------------------------------------------- |
-| `/`           | Votación. Se toca un panetón, se confirma y el voto queda registrado.            |
-| `/resultados` | Ranking en vivo (Supabase Realtime + refresco automático cada 15 s como respaldo). |
-| `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible.     |
+| Ruta         | Para qué sirve                                                                          |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `/`           | Portada. Paso 1: la persona escribe su **nombre de usuario** y se registra en el momento. |
+| `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se toca uno, se confirma y se registra el voto. |
+| `/resultados` | Ranking en vivo (Supabase Realtime + refresco automático cada 15 s como respaldo).      |
+| `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible, apuntando a `/`. |
 
-**Cómo se evita el doble voto**
+**Registro y control de votos**
 
-1. Cada navegador recibe un identificador anónimo (UUID) guardado en `localStorage`.
-2. La tabla `votos` tiene una restricción `UNIQUE (voter_id)`, así que la base rechaza un segundo voto del mismo navegador aunque lleguen dos clics a la vez.
-3. El voto se registra con la función RPC `votar()`, que inserta el voto e incrementa el contador (`total_votos = total_votos + 1`) en una única transacción, sin condiciones de carrera.
-4. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir la tabla `votos` directamente.
+1. No hay usuarios previos: cada persona escribe un nombre de usuario (3–24 caracteres) y queda registrada en la tabla `votantes`. Los nombres son únicos sin distinguir mayúsculas.
+2. El navegador guarda solo un identificador anónimo (UUID) en `localStorage`. El estado (usuario registrado y voto emitido) se consulta siempre en Supabase.
+3. La tabla `votos` tiene `UNIQUE (voter_id)`: la base rechaza un segundo voto del mismo votante aunque lleguen dos clics a la vez.
+4. Registrar usuario, consultar estado y votar se hacen con funciones RPC (`registrar_votante`, `mi_estado`, `votar`). `votar` inserta el voto e incrementa el contador (`total_votos = total_votos + 1`) en una sola transacción, sin condiciones de carrera.
+5. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `votos` directamente, así que los nombres de usuario no se exponen.
 
-> Es una votación amistosa: alguien que borre los datos del navegador o use otro dispositivo podría votar de nuevo. Para una oficina es suficiente.
+> Es una votación amistosa: alguien que borre los datos del navegador podría registrarse con otro nombre y votar de nuevo. Para una oficina es suficiente.
 
 ---
 
@@ -24,31 +26,33 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 
 ```
 app/
-  layout.tsx            Layout, cabecera, tema claro/oscuro
-  page.tsx              /  → VotingClient.tsx
+  layout.tsx            Layout y cabecera
+  page.tsx              /  → portada y registro de usuario (LandingClient.tsx)
+  votar/                /votar → votación (VotingClient.tsx)
   resultados/           /resultados
   qr/                   /qr
-  globals.css           Estilos (paleta crema, verde bosque, borgoña, dorado)
-components/             Header, ThemeToggle, Ornament, ConfigNotice
+  globals.css           Estilos (paleta crema, verde pino, arándano, dorado)
+components/             Header, Hero, Snow (nieve), Ornament, ConfigNotice
 lib/
   config.ts             ← Título del evento, nombre de la empresa y logo
   supabase.ts           Cliente Supabase
   usePanetones.ts       Carga + suscripción en tiempo real
-  voter.ts              Identificador anónimo y voto en localStorage
-public/logo.svg         ← Reemplázalo por el logo de la empresa
+  useVotante.ts         Estado del votante desde Supabase
+  voter.ts              Identificador anónimo en localStorage
+public/ukha.png         ← Logo de la empresa (original en Diseño/UKHA.png)
 supabase/
-  schema.sql            Tablas, RLS, función votar(), realtime
-  seed.sql              Panetones de ejemplo (editables)
+  schema.sql            Tablas, RLS, funciones RPC, realtime
+  seed.sql              10 panetones a ciegas (editables)
+  setup.sql             schema + seed juntos, para ejecutar de una vez
 ```
 
 ---
 
 ## (a) Crear el proyecto en Supabase y ejecutar el SQL
 
-1. Entra a <https://supabase.com>, crea una cuenta y pulsa **New project**. Elige nombre, contraseña de base de datos y una región cercana (por ejemplo, *South America (São Paulo)*).
-2. Cuando el proyecto esté listo, ve a **SQL Editor → New query**.
-3. Copia todo el contenido de [`supabase/schema.sql`](supabase/schema.sql), pégalo y pulsa **Run**.
-4. Abre [`supabase/seed.sql`](supabase/seed.sql), **edita los panetones** (nombre, descripción, orden), pégalo en una nueva query y pulsa **Run**.
+3. Atajo: copia todo el contenido de [`supabase/setup.sql`](supabase/setup.sql) (esquema + 10 panetones), pégalo y pulsa **Run**. Listo.
+   Alternativa en dos pasos: primero [`supabase/schema.sql`](supabase/schema.sql) y luego [`supabase/seed.sql`](supabase/seed.sql) (en el seed puedes editar los panetones antes de ejecutarlo).
+   ⚠ `seed.sql` / `setup.sql` borran los panetones, usuarios registrados y votos que existan. Úsalos para la carga inicial o para empezar de cero. Si cambias el seed, regenera `setup.sql` uniendo `schema.sql` + `seed.sql`.
    ⚠ `seed.sql` borra los panetones y votos que existan. Úsalo para la carga inicial o para empezar de cero.
 5. Copia tus credenciales desde **Project Settings → API** (o **API Keys**):
    - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
@@ -100,9 +104,9 @@ Para probar desde tu celular en la misma red Wi-Fi: `npm run dev -- -H 0.0.0.0` 
 
 ### Personalizar marca
 
-- **Logo:** reemplaza `public/logo.svg` por el logo de la empresa (puede ser `.png`; en ese caso cambia `logoSrc` en `lib/config.ts`). Lo ideal es una imagen cuadrada o casi cuadrada.
+- **Logo:** reemplaza `public/ukha.png` por el logo de la empresa (cuadrado; se muestra dentro de una insignia verde, así que un logo con letras blancas y fondo transparente se ve bien). Si usas otro nombre de archivo, cambia `logoSrc` en `lib/config.ts`.
 - **Textos:** título del evento, subtítulo y nombre de la empresa en `lib/config.ts`.
-- **Colores:** variables CSS al inicio de `app/globals.css` (`:root` para el tema claro y `[data-theme="dark"]` para el oscuro).
+- **Colores:** variables CSS al inicio de `app/globals.css` (`:root`).
 
 ---
 

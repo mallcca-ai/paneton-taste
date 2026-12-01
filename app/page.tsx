@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import VotingClient from "./VotingClient";
+import LandingClient from "./LandingClient";
 
-export const metadata: Metadata = { title: "Panetón Taste · Votar" };
+export const metadata: Metadata = { title: "Panetón Taste · Regístrate" };
 
 export default function Page() {
-  return <VotingClient />;
+  return <LandingClient />;
 }

@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import { usePanetones } from "@/lib/usePanetones";
-import { getVotoGuardado } from "@/lib/voter";
+import { useVotante } from "@/lib/useVotante";
 
 export default function ResultsClient() {
   const { panetones, cargando, error, enVivo } = usePanetones({ live: true });
-  const [miVoto, setMiVoto] = useState<number | null>(null);
-
-  useEffect(() => {
-    setMiVoto(getVotoGuardado()?.panetonId ?? null);
-  }, []);
+  const { estado } = useVotante();
+  const miVoto = estado?.registrado ? estado.paneton_id : null;
 
   if (error) return <ConfigNotice error={error} />;
 

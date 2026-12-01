@@ -25,23 +25,6 @@
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg: #101612;
-  --paper: #18201b;
-  --ink: #eee6d6;
-  --muted: #a8a696;
-  --rule: #2f3b34;
-  --pine: #2e5a47;
-  --pine-ink: #f7f2e7;
-  --cran: #d9848e;
-  --cran-bg: #8e2a39;
-  --gold: #c9a462;
-  --gold-ink: #d6b676;
-  --chip: #222c26;
-  --scrim: rgba(0, 0, 0, 0.6);
-  color-scheme: dark;
-}
-
 *,
 *::before,
 *::after {
@@ -211,10 +194,23 @@ button {
 }
 
 .brand-logo {
-  width: 96px;
-  height: 32px;
-  object-fit: contain;
+  width: 46px;
+  height: 46px;
   flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pine);
+  border: 1px solid var(--gold);
+  box-shadow: inset 0 0 0 2px var(--pine), inset 0 0 0 3px rgba(201, 164, 98, 0.7);
+  overflow: hidden;
+}
+
+.brand-logo img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
 }
 
 .header-sep {
@@ -231,19 +227,6 @@ button {
   min-width: 0;
   text-decoration: none;
   color: inherit;
-}
-
-.brand-seal {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--gold);
-  font: italic 400 15px/1 var(--serif);
-  color: var(--gold-ink);
 }
 
 .brand-text {
@@ -266,31 +249,6 @@ button {
   white-space: nowrap;
 }
 
-.theme-toggle {
-  margin-left: auto;
-  flex: none;
-  height: 36px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 18px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
-  font: 500 12px var(--sans);
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  border-color: var(--gold);
-}
-
-.theme-icon {
-  font-size: 14px;
-  line-height: 1;
-}
-
 .header-nav {
   max-width: 1120px;
   margin: 0 auto;
@@ -311,22 +269,6 @@ button {
 .nav-link[aria-current="page"] {
   border-bottom-color: var(--cran);
   opacity: 1;
-}
-
-/* Pantallas muy angostas: el logo cede espacio */
-@media (max-width: 400px) {
-  .brand-logo,
-  .header-sep {
-    display: none;
-  }
-  .theme-toggle span:last-child {
-    display: none;
-  }
-  .theme-toggle {
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
 }
 
 /* ---------------- Layout ---------------- */
@@ -1312,4 +1254,44 @@ button {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* ---------------- Registro (portada) ---------------- */
+
+.reg-card {
+  margin-top: 24px;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px rgba(28, 33, 30, 0.08);
+}
+
+.reg-card h2 {
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.reg-help {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.reg-card .field input {
+  height: 52px;
+  font-size: 17px;
+  font-family: var(--sans);
+}
+
+.reg-skeleton {
+  max-width: 520px;
+  min-height: 260px;
+  margin: 24px auto 0;
 }

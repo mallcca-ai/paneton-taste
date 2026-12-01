@@ -1,32 +1,40 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
+import Hero from "@/components/Hero";
 import Ornament from "@/components/Ornament";
-import Snow from "@/components/Snow";
 import { EVENTO } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import type { Paneton, VotarResultado } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
-import { getVoterId, getVotoGuardado, guardarVoto, type VotoGuardado } from "@/lib/voter";
+import { useVotante } from "@/lib/useVotante";
+import { getVoterId } from "@/lib/voter";
 
 const numero = (p: Paneton, i: number) => p.orden || i + 1;
 const esVerde = (i: number) => i % 2 === 1;
 
 export default function VotingClient() {
+  const router = useRouter();
   const { panetones, cargando, error, enVivo } = usePanetones({ live: true });
-  const [voto, setVoto] = useState<VotoGuardado | null>(null);
-  const [listo, setListo] = useState(false);
+  const { estado, error: errorEstado, setEstado } = useVotante();
   const [pantalla, setPantalla] = useState<"votar" | "gracias">("votar");
+  const [horaVoto, setHoraVoto] = useState("");
   const [elegido, setElegido] = useState<Paneton | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [errorVoto, setErrorVoto] = useState<string | null>(null);
 
+  const registrado = estado?.registrado === true ? estado : null;
+
+  // Sin registro => volver a la portada para ingresar el usuario.
   useEffect(() => {
-    setVoto(getVotoGuardado());
-    setListo(true);
-  }, []);
+    if (estado && !estado.registrado) router.replace("/");
+  }, [estado, router]);
+
+  const votoId = registrado?.paneton_id ?? null;
+  const votado = panetones.find((p) => p.id === votoId) ?? null;
 
   function cerrarHoja() {
     if (!enviando) {
@@ -36,7 +44,7 @@ export default function VotingClient() {
   }
 
   async function confirmar() {
-    if (!elegido || enviando) return;
+    if (!elegido || !registrado || enviando) return;
     setEnviando(true);
     setErrorVoto(null);
     try {
@@ -48,22 +56,16 @@ export default function VotingClient() {
       const res = data as VotarResultado;
 
       if (res.ok) {
-        const v = { panetonId: elegido.id, nombre: elegido.nombre, fecha: new Date().toISOString() };
-        guardarVoto(v);
-        setVoto(v);
+        setEstado({ ...registrado, paneton_id: elegido.id });
+        setHoraVoto(new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }));
         setPantalla("gracias");
         setElegido(null);
         window.scrollTo(0, 0);
       } else if (res.codigo === "ya_voto") {
-        const previo = panetones.find((p) => p.id === res.paneton_id);
-        const v = {
-          panetonId: res.paneton_id ?? elegido.id,
-          nombre: previo?.nombre ?? "tu panetón elegido",
-          fecha: new Date().toISOString(),
-        };
-        guardarVoto(v);
-        setVoto(v);
+        setEstado({ ...registrado, paneton_id: res.paneton_id });
         setElegido(null);
+      } else if (res.codigo === "no_registrado") {
+        router.replace("/");
       } else {
         setErrorVoto("Ese panetón ya no está disponible. Actualiza la página e inténtalo de nuevo.");
       }
@@ -74,44 +76,25 @@ export default function VotingClient() {
     }
   }
 
-  const hero = (
-    <>
-      <section className="hero-frame">
-        <div className="hero">
-          <Snow />
-          <span className="hero-kicker">✦ {EVENTO.kicker.toUpperCase()} ✦</span>
-          <h1>
-            Panetón <em>Taste</em>
-          </h1>
-          <Ornament />
-          <p className="hero-intro">{EVENTO.intro}</p>
-          <div className="hero-chips">
-            <span>{panetones.length} PANETONES</span>
-            <span>1 VOTO</span>
-            {EVENTO.cierre && <span>CIERRA {EVENTO.cierre}</span>}
-          </div>
-        </div>
-      </section>
-      <div className="bunting" aria-hidden="true" />
-    </>
-  );
+  const chips = [`${panetones.length || 10} PANETONES`, "1 VOTO", ...(EVENTO.cierre ? [`CIERRA ${EVENTO.cierre}`] : [])];
+  const fallo = error ?? errorEstado;
 
-  if (error)
+  if (fallo) {
     return (
       <>
-        {hero}
+        <Hero chips={chips} />
         <div style={{ marginTop: 20 }}>
-          <ConfigNotice error={error} />
+          <ConfigNotice error={fallo} />
         </div>
       </>
     );
+  }
 
   /* ---------- Gracias + ranking en vivo ---------- */
-  if (pantalla === "gracias" && voto) {
+  if (pantalla === "gracias" && registrado && votado) {
     const total = panetones.reduce((s, p) => s + p.total_votos, 0);
     const max = Math.max(1, ...panetones.map((p) => p.total_votos));
     const ranking = [...panetones].sort((a, b) => b.total_votos - a.total_votos || a.orden - b.orden);
-    const hora = new Date(voto.fecha).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
 
     return (
       <section className="thanks">
@@ -119,14 +102,14 @@ export default function VotingClient() {
           ✓
         </div>
         <span className="mono-label" style={{ marginTop: 10, letterSpacing: "0.16em" }}>
-          VOTO REGISTRADO · {hora}
+          VOTO REGISTRADO · {horaVoto}
         </span>
         <h1>
-          Cheers — y <em>Merry Christmas</em>
+          Cheers, {registrado.username} — <em>Merry Christmas</em>
         </h1>
         <Ornament />
         <p className="lead">
-          Gracias por votar por el <strong>{voto.nombre}</strong>. Sírvete otra porción; el voto ya está hecho.
+          Gracias por votar por el <strong>{votado.nombre}</strong>. Sírvete otra porción; el voto ya está hecho.
         </p>
 
         <div className="rank-panel">
@@ -141,7 +124,7 @@ export default function VotingClient() {
                 <span className="mini-pos">{i + 1}</span>
                 <span className="mini-name">
                   {p.nombre}
-                  {p.id === voto.panetonId && <span className="mine-tag">TU VOTO</span>}
+                  {p.id === votoId && <span className="mine-tag">TU VOTO</span>}
                 </span>
                 <span className="mini-pct">{total ? Math.round((p.total_votos / total) * 100) : 0}%</span>
               </div>
@@ -163,35 +146,42 @@ export default function VotingClient() {
   }
 
   /* ---------- Votar ---------- */
-  const yaVoto = listo && voto !== null;
+  const listo = registrado !== null && !cargando;
+  const yaVoto = votoId !== null;
   const abiertas = listo && !yaVoto;
+  const idxElegido = elegido ? panetones.findIndex((p) => p.id === elegido.id) : -1;
 
   return (
     <>
-      {hero}
+      <Hero chips={chips} />
 
-      {yaVoto && voto && (
+      {yaVoto && votado && (
         <div className="banner banner-ok" role="status">
           <span className="banner-check" aria-hidden="true">
             ✓
           </span>
           <span className="banner-text">
-            Tu voto por el <strong>{voto.nombre}</strong> ya está registrado en este dispositivo.
+            {registrado?.username}, tu voto por el <strong>{votado.nombre}</strong> ya está registrado.
           </span>
-          <Link href="/resultados" className="btn btn-line" style={{ height: 34, padding: "0 12px", fontSize: 12, color: "var(--pine-ink)", borderColor: "rgba(247,242,231,.5)" }}>
+          <Link
+            href="/resultados"
+            className="btn btn-line"
+            style={{ height: 34, padding: "0 12px", fontSize: 12, color: "var(--pine-ink)", borderColor: "rgba(247,242,231,.5)" }}
+          >
             Ver ranking
           </Link>
         </div>
       )}
 
       <div className="section-head">
+        <span className="mono-label">{registrado ? `HOLA, ${registrado.username.toUpperCase()} · PASO 2 DE 2` : "PASO 2 DE 2"}</span>
         <h2>¿Qué palito te conquistó?</h2>
         <p>Los panetones son anónimos. Busca el número en el palito de tu favorito y tócalo para votar.</p>
       </div>
 
-      {cargando || !listo ? (
+      {!listo ? (
         <div className="paneton-grid" aria-busy="true">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
+          {Array.from({ length: 10 }, (_, i) => (
             <div key={i} className="skeleton" />
           ))}
         </div>
@@ -202,7 +192,7 @@ export default function VotingClient() {
       ) : (
         <ul className="paneton-grid">
           {panetones.map((p, i) => {
-            const mio = voto?.panetonId === p.id;
+            const mio = votoId === p.id;
             const bloqueado = !abiertas && !mio;
             return (
               <li key={p.id}>
@@ -233,12 +223,10 @@ export default function VotingClient() {
             <span className="mono-label">CONFIRMA TU VOTO</span>
             <div className="sheet-who">
               <span
-                className={`flag is-small${esVerde(panetones.findIndex((p) => p.id === elegido.id)) ? "" : " is-red"}`}
-                style={{
-                  background: esVerde(panetones.findIndex((p) => p.id === elegido.id)) ? "#1F3B30" : "#7B2130",
-                }}
+                className="flag is-small"
+                style={{ background: esVerde(idxElegido) ? "#1F3B30" : "#7B2130", boxShadow: `inset 0 0 0 3px ${esVerde(idxElegido) ? "#1F3B30" : "#7B2130"}, inset 0 0 0 4px #C9A462` }}
               >
-                {numero(elegido, panetones.findIndex((p) => p.id === elegido.id))}
+                {numero(elegido, idxElegido)}
               </span>
               <div>
                 <h2>{elegido.nombre}</h2>
@@ -253,7 +241,7 @@ export default function VotingClient() {
               Cancelar
             </button>
             <p className="sheet-note">
-              Un voto por persona. Queda guardado en este dispositivo y no se puede cambiar.
+              Un voto por persona. Queda registrado con tu usuario y no se puede cambiar.
             </p>
           </div>
         </div>
