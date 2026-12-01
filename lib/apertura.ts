@@ -14,7 +14,7 @@ export const APERTURA_MS = Date.parse(APERTURA_ISO);
 const CLAVE = process.env.NEXT_PUBLIC_ACCESO_PRUEBA ?? "";
 const STORAGE_KEY = "paneton-taste:acceso-prueba";
 
-export const APERTURA_TEXTO = new Intl.DateTimeFormat("es-PE", {
+const TEXTO_BASE = new Intl.DateTimeFormat("es-PE", {
   weekday: "long",
   day: "numeric",
   month: "long",
@@ -23,6 +23,9 @@ export const APERTURA_TEXTO = new Intl.DateTimeFormat("es-PE", {
   hour12: true,
   timeZone: "America/Lima",
 }).format(APERTURA_MS);
+
+// "miércoles, 2 de diciembre, 4:00 p. m." → primera letra en mayúscula
+export const APERTURA_TEXTO = TEXTO_BASE.charAt(0).toUpperCase() + TEXTO_BASE.slice(1);
 
 /**
  * Estado de la apertura.

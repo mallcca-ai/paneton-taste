@@ -1498,11 +1498,6 @@ button {
 
 .countdown-when {
   font-size: 16px;
-  text-transform: capitalize;
-}
-
-.countdown-when .muted {
-  text-transform: none;
 }
 
 .test-note,
