@@ -33,7 +33,7 @@ export function usePanetones({ live = false, pollMs = 15000 } = {}) {
     }
     const { data, error } = await getSupabase()
       .from("panetones")
-      .select("id, nombre, descripcion, orden, imagen_url, total_votos")
+      .select("id, nombre, descripcion, orden, imagen_url, total_votos, suma_puntos")
       .order("orden", { ascending: true })
       .order("id", { ascending: true });
 

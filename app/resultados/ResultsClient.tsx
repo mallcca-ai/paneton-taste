@@ -1,20 +1,22 @@
 "use client";
 
 import ConfigNotice from "@/components/ConfigNotice";
+import { NOTA_MAX, porRanking, promedio } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
 import { useVotante } from "@/lib/useVotante";
+
+const fmt = (n: number | null) => (n === null ? "—" : n.toFixed(2));
 
 export default function ResultsClient() {
   const { panetones, cargando, error, enVivo } = usePanetones({ live: true });
   const { estado } = useVotante();
-  const miVoto = estado?.registrado ? estado.paneton_id : null;
+  const misNotas = estado?.registrado ? estado.calificaciones : {};
 
   if (error) return <ConfigNotice error={error} />;
 
-  const total = panetones.reduce((s, p) => s + p.total_votos, 0);
-  const max = Math.max(1, ...panetones.map((p) => p.total_votos));
-  const ranking = [...panetones].sort((a, b) => b.total_votos - a.total_votos || a.orden - b.orden);
-  const lider = total > 0 && ranking[0] ? `Nº ${ranking[0].orden}` : "—";
+  const totalNotas = panetones.reduce((s, p) => s + p.total_votos, 0);
+  const ranking = [...panetones].sort(porRanking);
+  const lider = ranking[0] && ranking[0].total_votos > 0 ? `Nº ${ranking[0].orden}` : "—";
 
   return (
     <section className="results">
@@ -28,8 +30,8 @@ export default function ResultsClient() {
         </div>
         <div className="stats">
           <div className="stat">
-            <span className="stat-k">VOTOS</span>
-            <span className="stat-v">{total}</span>
+            <span className="stat-k">NOTAS</span>
+            <span className="stat-v">{totalNotas}</span>
           </div>
           <div className="stat">
             <span className="stat-k">LIDERA</span>
@@ -43,22 +45,26 @@ export default function ResultsClient() {
       ) : (
         <ol className="rank-list">
           {ranking.map((p, i) => {
-            const lidera = i === 0 && total > 0;
+            const prom = promedio(p);
+            const lidera = i === 0 && prom !== null;
+            const mia = misNotas[String(p.id)];
             return (
               <li key={p.id} className={`rank-row${lidera ? " is-lead" : ""}`}>
                 <span className="rank-pos">{i + 1}</span>
                 <span className="rank-name">
                   {p.nombre}
-                  {miVoto === p.id && <span className="mine-tag">TU VOTO</span>}
+                  {mia !== undefined && <span className="mine-tag">TU NOTA: {mia}</span>}
                 </span>
                 <span className="rank-count">
-                  <b>{p.total_votos}</b>
-                  <span>{total ? Math.round((p.total_votos / total) * 100) : 0}%</span>
+                  <b>{fmt(prom)}</b>
+                  <span>
+                    {p.total_votos} {p.total_votos === 1 ? "nota" : "notas"}
+                  </span>
                 </span>
                 <div className="rank-track">
                   <span
                     className={`track-fill${lidera ? " is-lead" : ""}`}
-                    style={{ width: `${(p.total_votos / max) * 100}%` }}
+                    style={{ width: `${((prom ?? 0) / NOTA_MAX) * 100}%` }}
                   />
                 </div>
               </li>
@@ -66,6 +72,9 @@ export default function ResultsClient() {
           })}
         </ol>
       )}
+      <p className="muted" style={{ fontSize: 13 }}>
+        Promedio de las notas de 1 a {NOTA_MAX}. Desempate: más notas recibidas.
+      </p>
     </section>
   );
 }

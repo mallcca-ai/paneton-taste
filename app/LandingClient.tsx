@@ -60,7 +60,7 @@ export default function LandingClient() {
     }
   }
 
-  const chips = ["CATA A CIEGAS", "1 VOTO", ...(EVENTO.cierre ? [`CIERRA ${EVENTO.cierre}`] : [])];
+  const chips = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10", ...(EVENTO.cierre ? [`CIERRA ${EVENTO.cierre}`] : [])];
 
   return (
     <>
@@ -121,7 +121,7 @@ export default function LandingClient() {
           <button type="submit" className="btn btn-pine btn-lg btn-block" disabled={enviando || username.trim().length === 0}>
             {enviando ? "Registrando…" : "Entrar a votar"}
           </button>
-          <p className="sheet-note">Solo sirve para garantizar un voto por persona. Tu voto no se muestra con tu seudónimo.</p>
+          <p className="sheet-note">Solo sirve para que cada persona tenga sus propias notas. Tu seudónimo no se muestra en el ranking.</p>
         </form>
       )}
       <p className="tagline">✦ Keep calm and taste on ✦</p>

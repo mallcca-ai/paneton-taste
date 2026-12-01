@@ -10,7 +10,7 @@ export const EVENTO = {
   logoSrc: "/ukha.png",
   logoAlt: "United Kingdom Healthcare Alliance",
   intro:
-    "Cata a ciegas: cada panetón lleva solo un número en su palito. Prueba, compara y vota por tu favorito. Un voto por persona — té opcional, espíritu navideño obligatorio.",
+    "Cata a ciegas: cada panetón lleva solo un número en su palito. Pruébalos todos y ponle una nota del 1 al 10 a cada uno. Gana el mejor promedio — té opcional, espíritu navideño obligatorio.",
   /** Hora de cierre mostrada como etiqueta en el hero. Déjalo vacío ("") para ocultarla. */
   cierre: "17:00",
 };

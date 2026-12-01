@@ -6,19 +6,20 @@ Diseñada primero para celular: se abre al escanear un QR y muestra al instante 
 | Ruta         | Para qué sirve                                                                          |
 | ------------- | --------------------------------------------------------------------------------------- |
 | `/`           | Portada. Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
-| `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se toca uno, se confirma y se registra el voto. |
-| `/resultados` | Ranking en vivo (Supabase Realtime + refresco automático cada 15 s como respaldo).      |
+| `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se pone una nota del 1 al 10 a cada uno; se guarda al tocar y se puede cambiar. |
+| `/resultados` | Ranking en vivo por **promedio** de notas (Supabase Realtime + refresco automático cada 15 s).    |
 | `/qr`         | Muestra la URL pública y genera el QR descargable (PNG / SVG) e imprimible, apuntando a `/`. |
 
-**Registro y control de votos**
+**Registro y notas**
 
 1. No hay usuarios previos: cada persona elige un seudónimo (3–24 caracteres, no hace falta su nombre real) y queda registrada en la tabla `votantes`. Los seudónimos son únicos sin distinguir mayúsculas.
-2. El navegador guarda solo un identificador anónimo (UUID) en `localStorage`. El estado (usuario registrado y voto emitido) se consulta siempre en Supabase.
-3. La tabla `votos` tiene `UNIQUE (voter_id)`: la base rechaza un segundo voto del mismo votante aunque lleguen dos clics a la vez.
-4. Registrar usuario, consultar estado y votar se hacen con funciones RPC (`registrar_votante`, `mi_estado`, `votar`). `votar` inserta el voto e incrementa el contador (`total_votos = total_votos + 1`) en una sola transacción, sin condiciones de carrera.
-5. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `votos` directamente, así que los seudónimos no se exponen.
+2. El navegador guarda solo un identificador anónimo (UUID) en `localStorage`. El estado (seudónimo y notas) se consulta siempre en Supabase.
+3. Cada persona pone **una nota de 1 a 10 a cada panetón**. La tabla `calificaciones` tiene `UNIQUE (voter_id, paneton_id)` y `CHECK (puntaje BETWEEN 1 AND 10)`: no puede haber dos notas de la misma persona al mismo panetón.
+4. Todo se escribe con funciones RPC (`registrar_votante`, `mi_estado`, `calificar`). `calificar` guarda la nota y ajusta los contadores del panetón (`total_votos` y `suma_puntos`) en una sola transacción, sin condiciones de carrera. Una nota se puede cambiar: el contador se corrige con la diferencia.
+5. **Ranking** = `suma_puntos / total_votos` (promedio). Desempate: más notas recibidas, luego número de panetón.
+6. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `calificaciones` directamente, así que los seudónimos y las notas individuales no se exponen.
 
-> Es una votación amistosa: alguien que borre los datos del navegador podría registrarse con otro nombre y votar de nuevo. Para una oficina es suficiente.
+> Es una votación amistosa: alguien que borre los datos del navegador podría registrarse con otro seudónimo y calificar de nuevo. Para una oficina es suficiente.
 
 ---
 
@@ -64,12 +65,12 @@ supabase/
 **Comandos útiles** (también están comentados al final de `seed.sql`):
 
 ```sql
--- Reiniciar solo los votos (por ejemplo, tras una prueba)
-truncate table public.votos restart identity;
-update public.panetones set total_votos = 0;
+-- Reiniciar notas y seudónimos (por ejemplo, tras una prueba)
+truncate table public.calificaciones, public.votantes restart identity;
+update public.panetones set total_votos = 0, suma_puntos = 0;
 
 -- Revisar resultados y que el contador cuadre con los votos registrados
-select * from public.auditoria_votos;
+select * from public.auditoria_votos;   -- contadores vs. notas reales, con promedio
 ```
 
 ---
@@ -159,6 +160,6 @@ Para probar desde tu celular en la misma red Wi-Fi: `npm run dev -- -H 0.0.0.0` 
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | "Falta configurar Supabase"                     | Faltan las variables de entorno. En Vercel, añádelas y haz **Redeploy**.                                         |
 | La lista sale vacía                             | No se ejecutó `seed.sql`, o los panetones tienen `activo = false`.                                               |
-| Error al votar (`function votar does not exist`) | No se ejecutó `schema.sql` completo. Vuelve a ejecutarlo: es idempotente.                                       |
+| Error al calificar (`function calificar does not exist`) | No se ejecutó `schema.sql` completo. Vuelve a ejecutarlo: es idempotente.                                       |
 | Resultados no dicen "En vivo"                   | Realtime no está activo para `panetones`. Ejecuta de nuevo la sección 4 de `schema.sql`. Mientras tanto, la página se refresca cada 15 s. |
-| Quiero dejar votar de nuevo a un dispositivo    | Borra los datos del sitio en ese navegador **y** elimina su fila en la tabla `votos` (además, resta 1 a `total_votos`). |
+| Quiero que alguien califique de nuevo           | Elimina su fila en `votantes` (Table Editor); sus notas se borran en cascada. Luego ejecuta el bloque de reinicio de contadores o recalcula desde `auditoria_votos`. |

@@ -571,13 +571,13 @@ button {
 .flag.is-small {
   width: 56px;
   height: 56px;
-  font-size: 28px;
   flex: none;
-  box-shadow: inset 0 0 0 3px #1f3b30, inset 0 0 0 4px #c9a462;
+  font-size: 28px;
+  box-shadow: inset 0 0 0 3px var(--cran-bg), inset 0 0 0 4px #c9a462;
 }
 
-.flag.is-small.is-red {
-  box-shadow: inset 0 0 0 3px #7b2130, inset 0 0 0 4px #c9a462;
+.flag.is-small.is-green {
+  box-shadow: inset 0 0 0 3px #1f3b30, inset 0 0 0 4px #c9a462;
 }
 
 .stick {
@@ -1315,4 +1315,129 @@ button {
 
 .chip-btn:hover {
   border-color: var(--gold);
+}
+
+/* ---------------- Calificación 1-10 ---------------- */
+
+.progress {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.progress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.progress-link {
+  font: 600 13px var(--sans);
+  white-space: nowrap;
+}
+
+.progress-done {
+  font: 500 14px/1.4 var(--sans);
+  color: var(--pine);
+}
+
+.rate-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .rate-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rate-card {
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.rate-card.is-rated {
+  border-color: var(--gold);
+  background: var(--chip);
+}
+
+.rate-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rate-title .paneton-code {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+.rate-state {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.is-rated .rate-state {
+  color: var(--gold-ink);
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.score {
+  height: 46px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 20px/1 var(--serif);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, background-color 0.15s;
+}
+
+.score:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.score:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.score:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.score.is-on {
+  background: var(--cran-bg);
+  border-color: var(--cran-bg);
+  color: #f7f2e7;
+  font-weight: 700;
 }

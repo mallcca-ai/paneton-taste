@@ -86,7 +86,7 @@ export default function QrClient() {
           <span className="poster-url">{destino.replace(/^https?:\/\//, "")}</span>
           <div className="poster-rule" />
           <div className="poster-foot">
-            <span>UN VOTO POR PERSONA</span>
+            <span>NOTA DEL 1 AL 10</span>
             <span>LISTO EN 20 S</span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function QrClient() {
           <span className="mono-label">ACCESO RÁPIDO</span>
           <h1>Código QR del evento</h1>
           <p className="lead">
-            Imprime la tarjeta y colócala en la mesa de degustación. Al escanearla se abre la portada: eligen su usuario y votan.
+            Imprime la tarjeta y colócala en la mesa de degustación. Al escanearla se abre la portada: eligen su seudónimo y califican.
           </p>
         </div>
         <label className="field">

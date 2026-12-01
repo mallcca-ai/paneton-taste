@@ -1,11 +1,11 @@
 -- =====================================================================
 --  Panetón Taste — Datos iniciales (cata a ciegas con 10 panetones)
 --  Ejecutar DESPUÉS de schema.sql.
---  ⚠ Borra panetones, usuarios registrados y votos existentes.
+--  ⚠ Borra panetones, usuarios registrados y calificaciones existentes.
 --  La app muestra solo el número (columna "orden") y el nombre.
 -- =====================================================================
 
-truncate table public.votos, public.votantes, public.panetones restart identity cascade;
+truncate table public.calificaciones, public.votantes, public.panetones restart identity cascade;
 
 insert into public.panetones (nombre, descripcion, orden) values
   ('Panetón Nº 1',  '', 1),
@@ -23,9 +23,9 @@ insert into public.panetones (nombre, descripcion, orden) values
 -- Comandos útiles (descomentar y ejecutar cuando se necesiten)
 -- ---------------------------------------------------------------------
 
--- Reiniciar votos y usuarios registrados, conservando los panetones:
--- truncate table public.votos, public.votantes restart identity;
--- update public.panetones set total_votos = 0;
+-- Reiniciar notas y usuarios registrados, conservando los panetones:
+-- truncate table public.calificaciones, public.votantes restart identity;
+-- update public.panetones set total_votos = 0, suma_puntos = 0;
 
 -- Añadir un panetón más:
 -- insert into public.panetones (nombre, descripcion, orden) values ('Panetón Nº 11', '', 11);
@@ -33,12 +33,16 @@ insert into public.panetones (nombre, descripcion, orden) values
 -- Ocultar un panetón sin borrarlo:
 -- update public.panetones set activo = false where nombre = 'Panetón Nº 11';
 
--- Ver usuarios registrados y su voto:
--- select u.username, p.nombre as voto, v.created_at
+-- Ver las notas de cada seudónimo:
+-- select u.username, p.nombre as panetón, c.puntaje
 --   from public.votantes u
---   left join public.votos v on v.voter_id = u.id
---   left join public.panetones p on p.id = v.paneton_id
---  order by u.created_at;
+--   join public.calificaciones c on c.voter_id = u.id
+--   join public.panetones p on p.id = c.paneton_id
+--  order by u.username, p.orden;
+
+-- Ranking por promedio:
+-- select nombre, total_votos as notas, round(suma_puntos::numeric / nullif(total_votos,0), 2) as promedio
+--   from public.panetones order by promedio desc nulls last;
 
 -- Revisar resultados / integridad:
 -- select * from public.auditoria_votos;
