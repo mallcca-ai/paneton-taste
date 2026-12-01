@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import Hero from "@/components/Hero";
-import { EVENTO } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import type { RegistroResultado } from "@/lib/types";
 import { useVotante } from "@/lib/useVotante";
@@ -60,7 +59,7 @@ export default function LandingClient() {
     }
   }
 
-  const chips = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10", ...(EVENTO.cierre ? [`CIERRA ${EVENTO.cierre}`] : [])];
+  const chips = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10"];
 
   return (
     <>

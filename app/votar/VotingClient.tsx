@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import Hero from "@/components/Hero";
-import { EVENTO } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import { NOTA_MAX, NOTA_MIN, type CalificarResultado, type Paneton } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
@@ -79,7 +78,6 @@ export default function VotingClient() {
   const chips = [
     `${panetones.length || 10} PANETONES`,
     `NOTA ${NOTA_MIN} A ${NOTA_MAX}`,
-    ...(EVENTO.cierre ? [`CIERRA ${EVENTO.cierre}`] : []),
   ];
   const fallo = error ?? errorEstado;
 
