@@ -231,6 +231,39 @@ begin
 end;
 $$;
 
+-- 3d. Quitar una nota (tocar de nuevo el mismo número)
+create or replace function public.borrar_calificacion(p_paneton_id bigint, p_voter_id uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_puntaje smallint;
+begin
+  if not exists (select 1 from votantes where id = p_voter_id) then
+    return json_build_object('ok', false, 'codigo', 'no_registrado');
+  end if;
+
+  delete from calificaciones
+   where voter_id = p_voter_id and paneton_id = p_paneton_id
+  returning puntaje into v_puntaje;
+
+  -- Solo se descuenta si realmente había una nota (repetir la llamada no resta dos veces)
+  if found then
+    update panetones
+       set total_votos = total_votos - 1,
+           suma_puntos = suma_puntos - v_puntaje
+     where id = p_paneton_id;
+  end if;
+
+  return json_build_object('ok', true, 'paneton_id', p_paneton_id);
+end;
+$;
+
+revoke all on function public.borrar_calificacion(bigint, uuid) from public;
+grant execute on function public.borrar_calificacion(bigint, uuid) to anon, authenticated;
+
 revoke all on function public.registrar_votante(uuid, text)    from public;
 revoke all on function public.mi_estado(uuid)                  from public;
 revoke all on function public.calificar(bigint, uuid, integer) from public;

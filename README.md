@@ -14,7 +14,7 @@ Diseñada primero para celular: se abre al escanear un QR, se elige un seudónim
 1. No hay usuarios previos: cada persona elige un seudónimo (3–24 caracteres, no hace falta su nombre real) y queda registrada en la tabla `votantes`. Los seudónimos son únicos sin distinguir mayúsculas.
 2. El navegador guarda solo un identificador anónimo (UUID) en `localStorage`. El estado (seudónimo y notas) se consulta siempre en Supabase.
 3. Cada persona pone **una nota de 1 a 10 a cada panetón**. La tabla `calificaciones` tiene `UNIQUE (voter_id, paneton_id)` y `CHECK (puntaje BETWEEN 1 AND 10)`: no puede haber dos notas de la misma persona al mismo panetón.
-4. Todo se escribe con funciones RPC (`registrar_votante`, `mi_estado`, `calificar`). `calificar` guarda la nota y ajusta los contadores del panetón (`total_votos` y `suma_puntos`) en una sola transacción, sin condiciones de carrera. Una nota se puede cambiar: el contador se corrige con la diferencia.
+4. Todo se escribe con funciones RPC (`registrar_votante`, `mi_estado`, `calificar`). `calificar` guarda la nota y ajusta los contadores del panetón (`total_votos` y `suma_puntos`) en una sola transacción, sin condiciones de carrera. Una nota se puede cambiar (el contador se corrige con la diferencia) o quitar tocando de nuevo el mismo número (`borrar_calificacion`; en una base ya creada, ejecuta `supabase/borrar-nota.sql`).
 5. **Ranking** = `suma_puntos / total_votos` (promedio). Desempate: más notas recibidas, luego número de panetón.
 6. Con RLS, el público solo puede **leer** panetones activos. No puede leer ni escribir `votantes` ni `calificaciones` directamente, así que los seudónimos y las notas individuales no se exponen.
 

@@ -41,7 +41,8 @@ export default function VotingClient() {
   async function calificar(p: Paneton, puntaje: number) {
     if (!registrado || guardando.has(p.id)) return;
     const anterior = notas[String(p.id)];
-    if (anterior === puntaje) return;
+    // Tocar de nuevo la misma nota la quita.
+    const quitar = anterior === puntaje;
 
     // Actualización optimista: se muestra la nota de inmediato y se revierte si falla.
     const poner = (valor: number | undefined) =>
@@ -53,15 +54,14 @@ export default function VotingClient() {
         return { ...e, calificaciones: copia };
       });
 
-    poner(puntaje);
+    poner(quitar ? undefined : puntaje);
     setGuardando((s) => new Set(s).add(p.id));
     setErrores((e) => ({ ...e, [p.id]: "" }));
     try {
-      const { data, error: rpcError } = await getSupabase().rpc("calificar", {
-        p_paneton_id: p.id,
-        p_voter_id: getVoterId(),
-        p_puntaje: puntaje,
-      });
+      const base = { p_paneton_id: p.id, p_voter_id: getVoterId() };
+      const { data, error: rpcError } = quitar
+        ? await getSupabase().rpc("borrar_calificacion", base)
+        : await getSupabase().rpc("calificar", { ...base, p_puntaje: puntaje });
       if (rpcError) throw rpcError;
       const res = data as CalificarResultado;
       if (!res.ok) {
@@ -113,7 +113,7 @@ export default function VotingClient() {
         <h2>Pon una nota a cada panetón</h2>
         <p>
           Los panetones son anónimos: busca el número en el palito y califícalo del {NOTA_MIN} al {NOTA_MAX}. Puedes
-          cambiar una nota cuando quieras.
+          cambiar una nota cuando quieras; tócala de nuevo para quitarla.
         </p>
       </div>
 
