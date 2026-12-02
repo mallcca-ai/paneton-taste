@@ -1672,3 +1672,23 @@ button {
     display: none !important;
   }
 }
+
+.pass-form {
+  display: flex;
+  gap: 8px;
+}
+
+.pass-form input {
+  width: 150px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 16px var(--mono);
+}
+
+.panel-tools {
+  justify-content: flex-start;
+}
