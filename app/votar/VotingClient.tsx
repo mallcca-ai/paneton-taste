@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
@@ -83,7 +82,7 @@ export default function VotingClient() {
   }
 
   const chips = [
-    `${panetones.length || 10} PANETONES`,
+    `${panetones.length || 12} PANETONES`,
     `NOTA ${NOTA_MIN} A ${NOTA_MAX}`,
   ];
   const fallo = error ?? errorEstado;
@@ -124,9 +123,6 @@ export default function VotingClient() {
             <span>
               Has calificado <strong>{calificados}</strong> de {panetones.length}
             </span>
-            <Link href="/resultados" className="progress-link">
-              Ver ranking →
-            </Link>
           </div>
           <div className="track">
             <span className="track-fill" style={{ width: `${(calificados / panetones.length) * 100}%`, marginLeft: 0 }} />
@@ -137,7 +133,7 @@ export default function VotingClient() {
 
       {!listo ? (
         <div className="rate-grid" aria-busy="true">
-          {Array.from({ length: 10 }, (_, i) => (
+          {Array.from({ length: 12 }, (_, i) => (
             <div key={i} className="skeleton" />
           ))}
         </div>

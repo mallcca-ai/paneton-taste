@@ -7,7 +7,6 @@ import { EVENTO } from "@/lib/config";
 
 const ENLACES = [
   { href: "/votar", label: "Votar" },
-  { href: "/resultados", label: "Ranking" },
 ];
 
 export default function Header() {

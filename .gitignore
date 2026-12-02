@@ -11,3 +11,6 @@ npm-debug.log*
 .DS_Store
 
 dev.log
+
+# SQL con claves (no subir)
+*.local.sql

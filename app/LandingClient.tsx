@@ -118,7 +118,7 @@ function Registro() {
           <button type="submit" className="btn btn-pine btn-lg btn-block" disabled={enviando || username.trim().length === 0}>
             {enviando ? "Registrando…" : "Entrar a votar"}
           </button>
-          <p className="sheet-note">Solo sirve para que cada persona tenga sus propias notas. Tu seudónimo no se muestra en el ranking.</p>
+          <p className="sheet-note">Solo sirve para que cada persona tenga sus propias notas.</p>
         </form>
       )}
     </>

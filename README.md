@@ -7,7 +7,7 @@ Diseñada primero para celular: se abre al escanear un QR, se elige un seudónim
 | ------------- | --------------------------------------------------------------------------------------- |
 | `/`           | Portada: cuenta regresiva hasta la apertura (2 dic 2026, 4:00 p. m., hora de Lima). Después: Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
 | `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se pone una nota del 1 al 10 a cada uno; se guarda al tocar y se puede cambiar. |
-| `/resultados` | Ranking en vivo por **promedio** de notas (Supabase Realtime + refresco automático cada 15 s).    |
+| `/resultados?clave=…` | **Panel privado** (sin enlace en la app): inscritos, ranking de panetones por puntos o promedio y quién ha catado más. Se actualiza cada 4 s. |
 
 **Registro y notas**
 
@@ -41,6 +41,14 @@ Una simulación con 20 personas simultáneas (200 notas lanzadas en el mismo ins
 - **Vercel Hobby** es para uso personal/no comercial; para un evento de empresa, revisa su política o usa un plan Pro.
 - Las páginas son estáticas y las escrituras son funciones SQL cortas: 20 personas son una carga mínima para ambos.
 - Si el Wi-Fi de la oficina bloquea WebSockets, el ranking se sigue actualizando cada 15 s.
+
+---
+
+## Panel privado de resultados
+
+1. Copia `supabase/panel.sql`, reemplaza `__CLAVE__` por una clave secreta y ejecútalo en el SQL Editor (no borra datos). Guarda la versión con tu clave como `supabase/panel.local.sql` (no se sube a GitHub).
+2. Abre `https://TU-APP/resultados?clave=TU-CLAVE`. Sin la clave correcta la página no muestra datos.
+3. El panel muestra seudónimos: compártelo solo con quien corresponda.
 
 ---
 

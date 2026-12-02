@@ -37,3 +37,14 @@ export function promedio(p: Pick<Paneton, "total_votos" | "suma_puntos">): numbe
 export function porRanking(a: Paneton, b: Paneton): number {
   return (promedio(b) ?? -1) - (promedio(a) ?? -1) || b.total_votos - a.total_votos || a.orden - b.orden;
 }
+
+/** Respuesta del panel privado de resultados (RPC panel_resultados). */
+export type PanelResultado =
+  | { ok: false }
+  | {
+      ok: true;
+      inscritos: number;
+      notas: number;
+      catadores: { username: string; catados: number }[];
+      panetones: Pick<Paneton, "id" | "nombre" | "orden" | "total_votos" | "suma_puntos">[];
+    };

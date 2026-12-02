@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Panetón Taste — SETUP COMPLETO (schema + seed) para pegar de una vez
 -- en Supabase → SQL Editor → New query → Run
+-- ⚠ BORRA inscritos y notas. Después ejecuta también panel.sql.
 -- =====================================================================
 
 -- =====================================================================
@@ -283,7 +284,7 @@ revoke all on public.auditoria_votos from anon, authenticated;
 
 
 -- =====================================================================
---  Panetón Taste — Datos iniciales (cata a ciegas con 10 panetones)
+--  Panetón Taste — Datos iniciales (cata a ciegas con 12 panetones)
 --  Ejecutar DESPUÉS de schema.sql.
 --  ⚠ Borra panetones, usuarios registrados y calificaciones existentes.
 --  La app muestra solo el número (columna "orden") y el nombre.
@@ -301,7 +302,9 @@ insert into public.panetones (nombre, descripcion, orden) values
   ('Panetón Nº 7',  '', 7),
   ('Panetón Nº 8',  '', 8),
   ('Panetón Nº 9',  '', 9),
-  ('Panetón Nº 10', '', 10);
+  ('Panetón Nº 10', '', 10),
+  ('Panetón Nº 11', '', 11),
+  ('Panetón Nº 12', '', 12);
 
 -- ---------------------------------------------------------------------
 -- Comandos útiles (descomentar y ejecutar cuando se necesiten)
@@ -312,10 +315,10 @@ insert into public.panetones (nombre, descripcion, orden) values
 -- update public.panetones set total_votos = 0, suma_puntos = 0;
 
 -- Añadir un panetón más:
--- insert into public.panetones (nombre, descripcion, orden) values ('Panetón Nº 11', '', 11);
+-- insert into public.panetones (nombre, descripcion, orden) values ('Panetón Nº 13', '', 13);
 
 -- Ocultar un panetón sin borrarlo:
--- update public.panetones set activo = false where nombre = 'Panetón Nº 11';
+-- update public.panetones set activo = false where nombre = 'Panetón Nº 13';
 
 -- Ver las notas de cada seudónimo:
 -- select u.username, p.nombre as panetón, c.puntaje
