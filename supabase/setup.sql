@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Panetón Taste — SETUP COMPLETO (schema + seed) para pegar de una vez
 -- en Supabase → SQL Editor → New query → Run
--- ⚠ BORRA inscritos y notas. Después ejecuta también panel.sql.
+-- ⚠ BORRA inscritos y notas. Después ejecuta también panel.sql y marcas.sql.
 -- =====================================================================
 
 -- =====================================================================
@@ -243,7 +243,7 @@ returns json
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_puntaje smallint;
 begin
@@ -265,7 +265,7 @@ begin
 
   return json_build_object('ok', true, 'paneton_id', p_paneton_id);
 end;
-$;
+$$;
 
 revoke all on function public.borrar_calificacion(bigint, uuid) from public;
 grant execute on function public.borrar_calificacion(bigint, uuid) to anon, authenticated;

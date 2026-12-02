@@ -46,5 +46,9 @@ export type PanelResultado =
       inscritos: number;
       notas: number;
       catadores: { username: string; catados: number }[];
-      panetones: Pick<Paneton, "id" | "nombre" | "orden" | "total_votos" | "suma_puntos">[];
+      panetones: (Pick<Paneton, "id" | "nombre" | "orden" | "total_votos" | "suma_puntos"> & { marca?: string })[];
     };
+
+/** Configuración privada de marcas (RPC config_obtener). */
+export type ConfigItem = { id: number; orden: number; activo: boolean; total_votos: number; marca: string };
+export type ConfigResultado = { ok: false } | { ok: true; panetones: ConfigItem[] };

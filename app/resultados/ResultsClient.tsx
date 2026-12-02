@@ -17,6 +17,7 @@ export default function ResultsClient() {
   const [error, setError] = useState<string | null>(null);
   const [actualizado, setActualizado] = useState("");
   const [criterio, setCriterio] = useState<Criterio>("puntos");
+  const [verNombres, setVerNombres] = useState(false);
 
   useEffect(() => {
     setClave(new URLSearchParams(window.location.search).get("clave") ?? "");
@@ -86,7 +87,7 @@ export default function ResultsClient() {
             <span className="stat-v">{datos.inscritos}</span>
           </div>
           <div className="stat">
-            <span className="stat-k">NOTAS</span>
+            <span className="stat-k">VOTOS</span>
             <span className="stat-v">{datos.notas}</span>
           </div>
           <div className="stat">
@@ -108,19 +109,30 @@ export default function ResultsClient() {
               ))}
             </div>
           </div>
+          <div className="panel-tools">
+            <button type="button" className="btn btn-cran" aria-pressed={verNombres} onClick={() => setVerNombres((v) => !v)}>
+              {verNombres ? "Ocultar nombres" : "Revelar nombres"}
+            </button>
+            <a className="progress-link" href={`/configuracion?clave=${encodeURIComponent(clave ?? "")}`}>
+              Configurar panetones →
+            </a>
+          </div>
           <ol className="rank-list">
             {ranking.map((p, i) => {
               const prom = promedio(p);
               const lidera = i === 0 && p.total_votos > 0;
-              const notas = `${p.total_votos} ${p.total_votos === 1 ? "nota" : "notas"}`;
+              const votos = `${p.total_votos} ${p.total_votos === 1 ? "voto" : "votos"}`;
               return (
                 <li key={p.id} className={`rank-row${lidera ? " is-lead" : ""}`}>
                   <span className="rank-pos">{i + 1}</span>
-                  <span className="rank-name">{p.nombre}</span>
+                  <span className="rank-name">
+                    {p.nombre}
+                    {verNombres && <span className="rank-brand">{p.marca || "Sin asignar"}</span>}
+                  </span>
                   <span className="rank-count">
                     <b>{criterio === "puntos" ? `${p.suma_puntos} pts` : (prom?.toFixed(2) ?? "—")}</b>
                     <span>
-                      {criterio === "puntos" ? `prom. ${prom?.toFixed(2) ?? "—"}` : `${p.suma_puntos} pts`} · {notas}
+                      {criterio === "puntos" ? `prom. ${prom?.toFixed(2) ?? "—"}` : `${p.suma_puntos} pts`} · {votos}
                     </span>
                   </span>
                   <div className="rank-track">

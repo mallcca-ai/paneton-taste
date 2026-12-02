@@ -52,6 +52,12 @@ Una simulación con 20 personas simultáneas (200 notas lanzadas en el mismo ins
 
 ---
 
+### Marcas secretas (/configuracion)
+
+Después de `panel.sql`, ejecuta `supabase/marcas.sql` (no borra votos): sortea las marcas en los números 1–11 y oculta el 12. Edítalo en `/configuracion?clave=TU-CLAVE`. En el panel, el botón **Revelar nombres** muestra la marca de cada número. Si vuelves a ejecutar `panel.sql`, ejecuta después `marcas.sql`.
+
+---
+
 ## Estructura
 
 ```
