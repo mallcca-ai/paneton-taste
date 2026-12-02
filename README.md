@@ -190,3 +190,7 @@ Consejos: imprime a 100 % de escala (sin "ajustar a página"), en papel mate si 
 | Error al calificar (`function calificar does not exist`) | No se ejecutó `schema.sql` completo. Vuelve a ejecutarlo: es idempotente.                                       |
 | Resultados no dicen "En vivo"                   | Realtime no está activo para `panetones`. Ejecuta de nuevo la sección 4 de `schema.sql`. Mientras tanto, la página se refresca cada 15 s. |
 | Quiero que alguien califique de nuevo           | Elimina su fila en `votantes` (Table Editor); sus notas se borran en cascada. Luego ejecuta el bloque de reinicio de contadores o recalcula desde `auditoria_votos`. |
+
+## Números para las fuentes
+
+`npm run numeros` genera [`imprimible/numeros-fuentes.pdf`](imprimible/numeros-fuentes.pdf): círculos numerados del 1 al 12 para recortar (páginas 1–2: 9 cm; página 3: 6 cm). Para otra cantidad: `npm run numeros -- 15`. Imprime al 100 % de escala.
