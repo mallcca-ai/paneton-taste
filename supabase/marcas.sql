@@ -14,14 +14,14 @@ create table if not exists public.paneton_marcas (
 alter table public.paneton_marcas enable row level security;
 revoke all on public.paneton_marcas from anon, authenticated;
 
--- Sorteo inicial: 11 marcas al azar en los números 1 a 11. El 12 queda oculto.
+-- Sorteo inicial: 12 marcas al azar en los números 1 a 12.
 do $$
 begin
   if not exists (select 1 from public.paneton_marcas) then
     with n as (
       select id, row_number() over (order by orden, id) as rn
         from public.panetones
-       where orden between 1 and 11
+       where orden between 1 and 12
     ), m as (
       select marca, row_number() over (order by random()) as rn
         from unnest(array[
@@ -35,13 +35,12 @@ begin
           'La Ibérica – Panettone artesanal',
           'Blanca Flor – Sabor naranja (450 g)',
           'La Nuez (900 g)',
-          'Pan Atelier – Masa madre'
+          'Pan Atelier – Masa madre',
+          'Donofrio'
         ]) as marca
     )
     insert into public.paneton_marcas (paneton_id, marca)
     select n.id, m.marca from n join m using (rn);
-
-    update public.panetones set activo = false where orden = 12;
   end if;
 end;
 $$;
