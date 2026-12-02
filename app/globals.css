@@ -1692,3 +1692,8 @@ button {
 .panel-tools {
   justify-content: flex-start;
 }
+
+.stats {
+  flex-wrap: wrap;
+  row-gap: 14px;
+}

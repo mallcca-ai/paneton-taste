@@ -7,7 +7,7 @@ Diseñada primero para celular: se abre al escanear un QR, se elige un seudónim
 | ------------- | --------------------------------------------------------------------------------------- |
 | `/`           | Portada: cuenta regresiva hasta la apertura (2 dic 2026, 4:00 p. m., hora de Lima). Después: Paso 1: la persona elige un **seudónimo** (p. ej. "El Grinch"; no hace falta su nombre real) y se registra en el momento. |
 | `/votar`      | Paso 2: 10 panetones a ciegas (solo número). Se pone una nota del 1 al 10 a cada uno; se guarda al tocar y se puede cambiar. |
-| `/resultados?clave=…` | **Panel privado** (sin enlace en la app): inscritos, ranking de panetones por puntos o promedio y quién ha catado más. Se actualiza cada 4 s. |
+| `/resultados?clave=…` | **Panel privado** (sin enlace en la app): inscritos, ranking de panetones por puntos, promedio o más probados y quién ha catado más. Se actualiza cada 4 s. |
 
 **Registro y notas**
 

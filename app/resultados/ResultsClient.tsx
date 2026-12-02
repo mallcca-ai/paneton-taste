@@ -9,7 +9,8 @@ const REFRESCO_MS = 4000;
 // Contraseña para revelar los nombres (freno para evitar revelarlos por accidente).
 const PASS_REVELAR = "12345";
 type Datos = Extract<PanelResultado, { ok: true }>;
-type Criterio = "puntos" | "promedio";
+type Criterio = "puntos" | "promedio" | "probados";
+const CRITERIOS: Record<Criterio, string> = { puntos: "Puntos", promedio: "Promedio", probados: "Más probados" };
 
 /** Panel privado del organizador: solo responde con la clave correcta en el enlace (?clave=...). */
 export default function ResultsClient() {
@@ -86,12 +87,21 @@ export default function ResultsClient() {
   }
 
   const totalPanetones = datos.panetones.length;
-  const valor = (p: Datos["panetones"][number]) => (criterio === "puntos" ? p.suma_puntos : (promedio(p) ?? 0));
+  const valor = (p: Datos["panetones"][number]) =>
+    criterio === "puntos" ? p.suma_puntos : criterio === "probados" ? p.total_votos : (promedio(p) ?? 0);
   const ranking = [...datos.panetones].sort(
     (a, b) => valor(b) - valor(a) || (promedio(b) ?? 0) - (promedio(a) ?? 0) || a.orden - b.orden
   );
-  const maximo = criterio === "puntos" ? Math.max(1, ...ranking.map((p) => p.suma_puntos)) : NOTA_MAX;
-  const lider = ranking[0] && ranking[0].total_votos > 0 ? `Nº ${ranking[0].orden}` : "—";
+  const maximo = criterio === "promedio" ? NOTA_MAX : Math.max(1, ...ranking.map(valor));
+  // Panetón más probado = el que recibió más votos (si hay empate se indica cuántos más)
+  const maxVotos = Math.max(0, ...datos.panetones.map((p) => p.total_votos));
+  const masProbados = maxVotos > 0 ? datos.panetones.filter((p) => p.total_votos === maxVotos) : [];
+  const masProbado = masProbados.length
+    ? `Nº ${masProbados[0].orden}${masProbados.length > 1 ? ` +${masProbados.length - 1}` : ""}`
+    : "—";
+  // "Lidera" nunca depende de la vista "Más probados": ahí se usa el líder por puntos.
+  const primero = criterio === "probados" ? [...datos.panetones].sort((a, b) => b.suma_puntos - a.suma_puntos || a.orden - b.orden)[0] : ranking[0];
+  const lider = primero && primero.total_votos > 0 ? `Nº ${primero.orden}` : "—";
   const completos = datos.catadores.filter((c) => totalPanetones > 0 && c.catados >= totalPanetones).length;
 
   return (
@@ -117,6 +127,10 @@ export default function ResultsClient() {
             <span className="stat-k">LIDERA</span>
             <span className="stat-v is-lead">{lider}</span>
           </div>
+          <div className="stat">
+            <span className="stat-k">MÁS PROBADO</span>
+            <span className="stat-v">{masProbado}</span>
+          </div>
         </div>
       </div>
 
@@ -125,9 +139,9 @@ export default function ResultsClient() {
           <div className="panel-title">
             <h2>Ranking de panetones</h2>
             <div className="seg" role="group" aria-label="Ordenar por">
-              {(["puntos", "promedio"] as const).map((c) => (
+              {(Object.keys(CRITERIOS) as Criterio[]).map((c) => (
                 <button key={c} type="button" aria-pressed={criterio === c} onClick={() => setCriterio(c)}>
-                  {c === "puntos" ? "Puntos" : "Promedio"}
+                  {CRITERIOS[c]}
                 </button>
               ))}
             </div>
@@ -176,9 +190,13 @@ export default function ResultsClient() {
                     {verNombres && <span className="rank-brand">{p.marca || "Sin asignar"}</span>}
                   </span>
                   <span className="rank-count">
-                    <b>{criterio === "puntos" ? `${p.suma_puntos} pts` : (prom?.toFixed(2) ?? "—")}</b>
+                    <b>{criterio === "puntos" ? `${p.suma_puntos} pts` : criterio === "probados" ? votos : (prom?.toFixed(2) ?? "—")}</b>
                     <span>
-                      {criterio === "puntos" ? `prom. ${prom?.toFixed(2) ?? "—"}` : `${p.suma_puntos} pts`} · {votos}
+                      {criterio === "puntos"
+                        ? `prom. ${prom?.toFixed(2) ?? "—"} · ${votos}`
+                        : criterio === "probados"
+                          ? `prom. ${prom?.toFixed(2) ?? "—"} · ${p.suma_puntos} pts`
+                          : `${p.suma_puntos} pts · ${votos}`}
                     </span>
                   </span>
                   <div className="rank-track">
