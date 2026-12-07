@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import Hero from "@/components/Hero";
-import { useApertura } from "@/lib/apertura";
+import { useEvento } from "@/lib/useEvento";
 import { getSupabase } from "@/lib/supabase";
 import { NOTA_MAX, NOTA_MIN, type CalificarResultado, type Paneton } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
@@ -16,7 +16,7 @@ const numero = (p: Paneton, i: number) => p.orden || i + 1;
 
 export default function VotingClient() {
   const router = useRouter();
-  const ap = useApertura();
+  const { abierta } = useEvento();
   const { panetones, cargando, error } = usePanetones();
   const { estado, error: errorEstado, setEstado } = useVotante();
   const [guardando, setGuardando] = useState<Set<number>>(new Set());
@@ -24,10 +24,10 @@ export default function VotingClient() {
 
   const registrado = estado?.registrado === true ? estado : null;
 
-  // Antes de la apertura (y sin acceso de prueba) solo existe la cuenta regresiva.
+  // Mientras haya inscripciones no se vota.
   useEffect(() => {
-    if (ap.listo && !ap.puedePasar) router.replace("/");
-  }, [ap.listo, ap.puedePasar, router]);
+    if (abierta === false) router.replace("/");
+  }, [abierta, router]);
 
   // Sin registro => volver a la portada para elegir el seudónimo.
   useEffect(() => {
@@ -82,12 +82,12 @@ export default function VotingClient() {
   }
 
   const chips = [
-    `${panetones.length || 12} PANETONES`,
+    ...(panetones.length ? [`${panetones.length} PANETONES`] : []),
     `NOTA ${NOTA_MIN} A ${NOTA_MAX}`,
   ];
   const fallo = error ?? errorEstado;
 
-  if (!ap.listo || !ap.puedePasar) return <Hero chips={chips} />;
+  if (abierta === false) return <Hero chips={chips} />;
 
   if (fallo) {
     return (
@@ -127,7 +127,7 @@ export default function VotingClient() {
           <div className="track">
             <span className="track-fill" style={{ width: `${(calificados / panetones.length) * 100}%`, marginLeft: 0 }} />
           </div>
-          {completo && <p className="progress-done">✓ ¡Listo, {registrado?.username}! Calificaste todos los panetones. Merry Christmas.</p>}
+          {completo && <p className="progress-done">✓ ¡Listo, {registrado?.username}! Calificaste todos los panetones. ¡Feliz Navidad!</p>}
         </div>
       )}
 
@@ -139,7 +139,7 @@ export default function VotingClient() {
         </div>
       ) : panetones.length === 0 ? (
         <div className="notice">
-          Aún no hay panetones cargados. Ejecuta <code>seed.sql</code> en Supabase.
+          Aún no hay panetones para calificar.
         </div>
       ) : (
         <ul className="rate-grid">
@@ -178,7 +178,6 @@ export default function VotingClient() {
           })}
         </ul>
       )}
-      <p className="tagline">✦ Keep calm and taste on ✦</p>
     </>
   );
 }

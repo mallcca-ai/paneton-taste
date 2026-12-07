@@ -3,11 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
-import Countdown from "@/components/Countdown";
-import Hero from "@/components/Hero";
-import { useApertura } from "@/lib/apertura";
 import { getSupabase } from "@/lib/supabase";
 import type { RegistroResultado } from "@/lib/types";
+import { useEvento, type Aporte } from "@/lib/useEvento";
 import { useVotante } from "@/lib/useVotante";
 import { getVoterId, normalizarUsername, USERNAME_REGEX } from "@/lib/voter";
 
@@ -71,7 +69,7 @@ function Registro() {
         <div className="skeleton reg-skeleton" aria-busy="true" />
       ) : (
         <form className="reg-card" onSubmit={registrar} noValidate>
-          <span className="mono-label">PASO 1 DE 2</span>
+          <span className="mono-label">LA VOTACIÓN ESTÁ ABIERTA</span>
           <h2>Elige tu seudónimo</h2>
           <p className="reg-help">
             No necesitas dar tu nombre real: inventa un apodo divertido para votar. Se registra en el momento y no puede repetirse.
@@ -125,29 +123,116 @@ function Registro() {
   );
 }
 
-const CHIPS = ["CATA A CIEGAS", "NOTAS DEL 1 AL 10"];
+const AVISOS: Record<string, string> = {
+  repetido: "Ese panetón ya está anotado. Elige otra marca o sabor.",
+  cerrado: "Las inscripciones ya se cerraron.",
+  datos_invalidos: "Escribe tu nombre (2 a 30 letras) y la marca del panetón (2 a 50).",
+};
 
-export default function LandingClient() {
-  const ap = useApertura();
+function Inscripcion({ aportes, recargar }: { aportes: Aporte[]; recargar: () => Promise<void> }) {
+  const [nombre, setNombre] = useState("");
+  const [marca, setMarca] = useState("");
+  const [detalle, setDetalle] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [anotado, setAnotado] = useState("");
+
+  async function anotar(e: FormEvent) {
+    e.preventDefault();
+    if (enviando) return;
+    setEnviando(true);
+    setMensaje(null);
+    setAnotado("");
+    try {
+      const { data, error } = await getSupabase().rpc("anotar_paneton", {
+        p_nombre: nombre,
+        p_marca: marca,
+        p_detalle: detalle,
+      });
+      if (error) throw error;
+      const res = data as { ok: boolean; codigo?: string };
+      if (res.ok) {
+        setAnotado(`✓ Anotado: ${marca.trim()}. ¡Gracias, ${nombre.trim()}!`);
+        setMarca("");
+        setDetalle("");
+      } else {
+        setMensaje(AVISOS[res.codigo ?? ""] ?? AVISOS.datos_invalidos);
+      }
+      await recargar();
+    } catch {
+      setMensaje("No se pudo anotar. Revisa tu conexión e inténtalo otra vez.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  const campos = [
+    { etiqueta: "Tu nombre o seudónimo", valor: nombre, poner: setNombre, max: 30, ejemplo: "p. ej. Rodolfo" },
+    { etiqueta: "Marca del panetón que traerás", valor: marca, poner: setMarca, max: 50, ejemplo: "p. ej. Donofrio" },
+    { etiqueta: "Sabor o detalle (opcional)", valor: detalle, poner: setDetalle, max: 50, ejemplo: "p. ej. con chips de chocolate" },
+  ];
 
   return (
     <>
-      <Hero chips={CHIPS} />
-      {!ap.listo ? (
-        <div className="skeleton reg-skeleton" aria-busy="true" />
-      ) : ap.puedePasar ? (
-        <>
-          {ap.prueba && !ap.abierto && (
-            <p className="test-note" role="status">
-              MODO PRUEBA · la votación aún no está abierta al público
-            </p>
-          )}
-          <Registro />
-        </>
-      ) : (
-        <Countdown restante={ap.restante} />
-      )}
-      <p className="tagline">✦ Keep calm and taste on ✦</p>
+      <form className="reg-card" onSubmit={anotar} noValidate>
+        <span className="mono-label">ANTES DE COMPRAR, MIRA LA LISTA</span>
+        <h1>¿Qué panetón traerás?</h1>
+        {campos.map((c) => (
+          <label key={c.etiqueta} className="field">
+            <span>{c.etiqueta}</span>
+            <input
+              type="text"
+              value={c.valor}
+              maxLength={c.max}
+              placeholder={c.ejemplo}
+              onChange={(ev) => {
+                c.poner(ev.target.value);
+                setMensaje(null);
+              }}
+            />
+          </label>
+        ))}
+        {mensaje && (
+          <span className="sheet-error" role="alert">
+            {mensaje}
+          </span>
+        )}
+        {anotado && (
+          <span className="ok-note" role="status">
+            {anotado}
+          </span>
+        )}
+        <button type="submit" className="btn btn-pine btn-lg btn-block" disabled={enviando || !nombre.trim() || !marca.trim()}>
+          {enviando ? "Anotando…" : "Anotar mi panetón"}
+        </button>
+      </form>
+
+      <section className="list-card">
+        <h2>Ya están anotados ({aportes.length})</h2>
+        {aportes.length === 0 ? (
+          <p className="muted">Todavía no hay ninguno. ¡Anota el primero!</p>
+        ) : (
+          <ol className="rank-list">
+            {aportes.map((a) => (
+              <li key={a.id} className="list-row">
+                <span className="list-brand">
+                  {a.marca}
+                  {a.detalle && <span className="muted"> · {a.detalle}</span>}
+                </span>
+                <span className="list-who">Trae {a.nombre}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </>
   );
+}
+
+export default function HomeClient() {
+  const { abierta, aportes, error, recargar } = useEvento();
+
+  if (error && abierta === null) return <ConfigNotice error={error} />;
+  if (abierta === null) return <div className="skeleton reg-skeleton" aria-busy="true" />;
+  return abierta ? <Registro /> : <Inscripcion aportes={aportes} recargar={recargar} />;
 }

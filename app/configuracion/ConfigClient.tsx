@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import type { ConfigItem, ConfigResultado } from "@/lib/types";
+import { useEvento } from "@/lib/useEvento";
 
 /** Página privada: asigna la marca real a cada número (?clave=...). */
 export default function ConfigClient() {
@@ -14,6 +15,8 @@ export default function ConfigClient() {
   const [cambios, setCambios] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState("");
+
+  const { abierta, aportes, recargar } = useEvento();
 
   useEffect(() => {
     setClave(new URLSearchParams(window.location.search).get("clave") ?? "");
@@ -43,6 +46,25 @@ export default function ConfigClient() {
   useEffect(() => {
     void cargar();
   }, [cargar]);
+
+  async function cambiarFase(funcion: "abrir_votacion" | "reabrir_inscripciones", pregunta: string) {
+    if (!clave || guardando || !window.confirm(pregunta)) return;
+    setGuardando(true);
+    setAviso("");
+    const { data, error: rpcError } = await getSupabase().rpc(funcion, { p_clave: clave });
+    const res = data as { ok: boolean; codigo?: string } | null;
+    if (rpcError || !res?.ok) {
+      setAviso(
+        res?.codigo === "pocos"
+          ? "Se necesitan al menos 2 panetones anotados."
+          : res?.codigo === "hay_votos"
+            ? "Ya hay votos: no se puede volver a inscripciones."
+            : "No se pudo cambiar. Inténtalo de nuevo."
+      );
+    }
+    await Promise.all([cargar(), recargar()]);
+    setGuardando(false);
+  }
 
   function editar(fn: (lista: ConfigItem[]) => ConfigItem[]) {
     setItems((l) => (l ? fn(l) : l));
@@ -100,6 +122,34 @@ export default function ConfigClient() {
   if (error && !items) return <ConfigNotice error={error} />;
   if (!items) return <div className="skeleton" style={{ minHeight: 320 }} aria-busy="true" />;
 
+  if (abierta === false) {
+    return (
+      <section className="results config">
+        <div className="results-head">
+          <div>
+            <span className="mono-label">SOLO ORGANIZADOR</span>
+            <h1>Inscripciones abiertas</h1>
+          </div>
+        </div>
+        <p className="muted">
+          Panetones anotados: {aportes.length}. El día de la cata, abre la votación: se sortea un número para cada uno, se
+          cierran las inscripciones y aquí verás qué número ponerle a cada panetón.
+        </p>
+        <div className="config-bar">
+          <button
+            type="button"
+            className="btn btn-pine"
+            disabled={guardando || aportes.length < 2}
+            onClick={() => cambiarFase("abrir_votacion", "¿Cerrar las inscripciones, sortear los números y abrir la votación?")}
+          >
+            Abrir la votación
+          </button>
+          {aviso && <span role="status">{aviso}</span>}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="results config">
       <div className="results-head">
@@ -150,6 +200,16 @@ export default function ConfigClient() {
         <button type="button" className="btn btn-line" onClick={() => window.print()}>
           Imprimir lista
         </button>
+        {items.every((p) => p.total_votos === 0) && (
+          <button
+            type="button"
+            className="btn btn-line"
+            disabled={guardando}
+            onClick={() => cambiarFase("reabrir_inscripciones", "¿Volver a inscripciones? Se borran los números sorteados.")}
+          >
+            Volver a inscripciones
+          </button>
+        )}
         {aviso && <span role="status">{aviso}</span>}
       </div>
     </section>

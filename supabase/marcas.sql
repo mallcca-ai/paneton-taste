@@ -1,8 +1,7 @@
 -- =====================================================================
 --  Marcas de los panetones (secretas) + página /configuracion
 --  Ejecutar en Supabase → SQL Editor, DESPUÉS de panel.sql.
---  No borra inscritos ni votos. Se puede repetir: no vuelve a sortear
---  si ya existe una distribución.
+--  No borra inscritos ni votos. Se puede repetir.
 -- =====================================================================
 
 -- Tabla aparte y sin acceso público: la cata es a ciegas.
@@ -13,37 +12,6 @@ create table if not exists public.paneton_marcas (
 
 alter table public.paneton_marcas enable row level security;
 revoke all on public.paneton_marcas from anon, authenticated;
-
--- Sorteo inicial: 12 marcas al azar en los números 1 a 12.
-do $$
-begin
-  if not exists (select 1 from public.paneton_marcas) then
-    with n as (
-      select id, row_number() over (order by orden, id) as rn
-        from public.panetones
-       where orden between 1 and 12
-    ), m as (
-      select marca, row_number() over (order by random()) as rn
-        from unnest(array[
-          'San José (900 g)',
-          'PUCP – Panetón solidario',
-          'Tottus (900 g)',
-          'La Panadería del Country',
-          'Valentino – Panettone farcito con crema al limone (500 g)',
-          'Chocolates Helena – Con gotas sabor a chocolate (900 g)',
-          'La Mora – Bañado en chocolate',
-          'La Ibérica – Panettone artesanal',
-          'Blanca Flor – Sabor naranja (450 g)',
-          'La Nuez (900 g)',
-          'Pan Atelier – Masa madre',
-          'Donofrio'
-        ]) as marca
-    )
-    insert into public.paneton_marcas (paneton_id, marca)
-    select n.id, m.marca from n join m using (rn);
-  end if;
-end;
-$$;
 
 -- Leer la configuración (requiere la clave del panel)
 create or replace function public.config_obtener(p_clave text)

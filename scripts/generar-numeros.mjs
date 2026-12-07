@@ -17,8 +17,8 @@ const TOTAL = Math.max(1, Number.parseInt(process.argv[2] ?? "12", 10) || 12);
 const NUMEROS = Array.from({ length: TOTAL }, (_, i) => i + 1);
 
 // Mismos colores que la app: impares en rojo arándano, pares en verde pino.
-const ROJO = "#7B2130";
-const VERDE = "#1F3B30";
+const ROJO = "#0a66b2";
+const VERDE = "#00386b";
 const ORO = "#C9A462";
 const CREMA = "#F7F2E7";
 const serif = "'Libre Caslon Text', Georgia, serif";

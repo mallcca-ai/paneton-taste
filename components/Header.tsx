@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useApertura } from "@/lib/apertura";
+import { useEvento } from "@/lib/useEvento";
 import { EVENTO } from "@/lib/config";
 
 const ENLACES = [
@@ -11,8 +11,8 @@ const ENLACES = [
 
 export default function Header() {
   const ruta = usePathname();
-  const ap = useApertura();
-  const enlaces = ap.puedePasar ? ENLACES : [];
+  const { abierta } = useEvento();
+  const enlaces = abierta ? ENLACES : [];
 
   return (
     <header className="site-header">
@@ -21,7 +21,7 @@ export default function Header() {
         <Link href="/" className="brand" aria-label={`${EVENTO.titulo} — inicio`}>
           <span className="brand-logo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={EVENTO.logoSrc} alt={EVENTO.logoAlt} width={44} height={44} />
+            <img src={EVENTO.logoSrc} alt={EVENTO.logoAlt} width={129} height={28} />
           </span>
           <span className="header-sep" aria-hidden="true" />
           <span className="brand-text">
@@ -29,7 +29,6 @@ export default function Header() {
             <span className="brand-edition">{EVENTO.edicion}</span>
           </span>
         </Link>
-        {ap.prueba && !ap.abierto && <span className="test-badge">MODO PRUEBA</span>}
       </div>
       {enlaces.length > 0 && (
       <nav className="header-nav" aria-label="Secciones">
