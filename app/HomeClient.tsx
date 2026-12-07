@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import { getSupabase } from "@/lib/supabase";
 import type { RegistroResultado } from "@/lib/types";
@@ -177,20 +177,39 @@ function Inscripcion({ aportes, recargar }: { aportes: Aporte[]; recargar: () =>
       <form className="reg-card" onSubmit={anotar} noValidate>
         <span className="mono-label">ANTES DE COMPRAR, MIRA LA LISTA</span>
         <h1>¿Qué panetón traerás?</h1>
-        {campos.map((c) => (
-          <label key={c.etiqueta} className="field">
-            <span>{c.etiqueta}</span>
-            <input
-              type="text"
-              value={c.valor}
-              maxLength={c.max}
-              placeholder={c.ejemplo}
-              onChange={(ev) => {
-                c.poner(ev.target.value);
-                setMensaje(null);
-              }}
-            />
-          </label>
+        {campos.map((c, i) => (
+          <Fragment key={c.etiqueta}>
+            <label className="field">
+              <span>{c.etiqueta}</span>
+              <input
+                type="text"
+                value={c.valor}
+                maxLength={c.max}
+                placeholder={c.ejemplo}
+                onChange={(ev) => {
+                  c.poner(ev.target.value);
+                  setMensaje(null);
+                }}
+              />
+            </label>
+            {i === 0 && (
+              <div className="chips-row" aria-label="Ideas de seudónimo">
+                {SUGERENCIAS.map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    className="chip-btn"
+                    onClick={() => {
+                      setNombre(idea);
+                      setMensaje(null);
+                    }}
+                  >
+                    {idea}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Fragment>
         ))}
         {mensaje && (
           <span className="sheet-error" role="alert">
