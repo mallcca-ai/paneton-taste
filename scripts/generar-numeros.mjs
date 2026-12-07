@@ -21,7 +21,7 @@ const ROJO = "#0a66b2";
 const VERDE = "#00386b";
 const ORO = "#C9A462";
 const CREMA = "#F7F2E7";
-const serif = "'Libre Caslon Text', Georgia, serif";
+const serif = "'Montserrat', 'Segoe UI', sans-serif";
 const mono = "'IBM Plex Mono', Consolas, monospace";
 
 function circulo(n, mm) {
@@ -59,7 +59,7 @@ const html = `<!doctype html>
 <title>Panetón Taste — Números para las fuentes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
