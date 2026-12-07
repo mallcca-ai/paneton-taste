@@ -19,7 +19,7 @@ const NUMEROS = Array.from({ length: TOTAL }, (_, i) => i + 1);
 // Mismos colores que la app: impares en rojo arándano, pares en verde pino.
 const ROJO = "#0a66b2";
 const VERDE = "#00386b";
-const ORO = "#C9A462";
+const ORO = "#c3ceda";
 const CREMA = "#F7F2E7";
 const serif = "'Satoshi', 'Segoe UI', sans-serif";
 const mono = "'Satoshi', sans-serif";
@@ -34,10 +34,10 @@ function circulo(n, mm) {
   <circle cx="50" cy="50" r="47.5" fill="${color}"/>
   <circle cx="50" cy="50" r="43.5" fill="none" stroke="${ORO}" stroke-width=".9"/>
   <circle cx="50" cy="50" r="41.8" fill="none" stroke="${ORO}" stroke-width=".35"/>
-  <text x="50" y="22" text-anchor="middle" font-family="${mono}" font-size="5.4" font-weight="500" letter-spacing=".9" fill="#D6B676">PANETÓN Nº</text>
+  <text x="50" y="22" text-anchor="middle" font-family="${mono}" font-size="5.4" font-weight="500" letter-spacing=".9" fill="#dbe3ee">PANETÓN Nº</text>
   <text x="50" y="66.5" text-anchor="middle" font-family="${serif}" font-size="${n > 9 ? 43 : 48}" fill="${CREMA}">${n}</text>
   ${marca}
-  <text x="50" y="82.5" text-anchor="middle" font-family="${serif}" font-size="6.2" font-style="italic" fill="#D6B676">Panetón Taste</text>
+  <text x="50" y="82.5" text-anchor="middle" font-family="${serif}" font-size="6.2" font-style="italic" fill="#dbe3ee">Panetón Taste</text>
 </svg>`;
 }
 

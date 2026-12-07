@@ -9,7 +9,7 @@ const COPOS = Array.from({ length: 52 }, (_, i) => {
     dur,
     izq: (i * 37) % 100,
     desfase: -((i * 1.7) % dur),
-    dorado: i % 3 === 0,
+    plateado: i % 3 === 0,
   };
 });
 
@@ -19,7 +19,7 @@ export default function Snow() {
       {COPOS.map((c, i) => (
         <span
           key={i}
-          className={`flake${c.dorado ? " flake-gold" : ""}`}
+          className={`flake${c.plateado ? " flake-silver" : ""}`}
           style={{
             left: `${c.izq}%`,
             width: c.tam,
