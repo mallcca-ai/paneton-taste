@@ -16,17 +16,23 @@ export const viewport: Viewport = {
   themeColor: "#FFFFFF",
 };
 
-const FUENTES =
-  "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap";
+// Satoshi (Fontshare) para todo; IBM Plex Mono solo para las etiquetas.
+const FUENTES = [
+  "https://api.fontshare.com/v2/css?f[]=satoshi@400,401,500,700,900,901&display=swap",
+  "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap",
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href={FUENTES} />
+        {FUENTES.map((href) => (
+          <link key={href} rel="stylesheet" href={href} />
+        ))}
       </head>
       <body>
         <Snow />

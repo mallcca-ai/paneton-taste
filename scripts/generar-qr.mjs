@@ -47,12 +47,13 @@ const html = `<!doctype html>
 <title>Pan&eacute;t&oacute;n Taste — QR para la mesa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,401,500,700,900,901&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html, body { margin: 0; background: #fff; }
-  body { font-family: "Montserrat", "Segoe UI", sans-serif; color: #172130; }
+  body { font-family: "Satoshi", "Segoe UI", sans-serif; color: #172130; }
   .page { width: 210mm; height: 297mm; position: relative; page-break-after: always; overflow: hidden; }
   .page:last-child { page-break-after: auto; }
 
@@ -72,10 +73,10 @@ const html = `<!doctype html>
   .badge { height: 15mm; display: grid; place-items: center; }
   .badge img { width: 42mm; display: block; }
   .kicker { font: 500 2.1mm "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .38mm; color: #7a5c26; margin-top: .6mm; }
-  .title { font-size: 9.6mm; line-height: 1; letter-spacing: -.1mm; }
+  .title { font-weight: 900; font-size: 9.6mm; line-height: 1; letter-spacing: -.1mm; }
   .title em, .cta em { color: #0a66b2; font-style: italic; }
   .orn { font-size: 3.2mm; color: #b08d4a; letter-spacing: .9mm; }
-  .cta { font-size: 5.4mm; line-height: 1.05; margin-top: .5mm; }
+  .cta { font-weight: 700; font-size: 5.4mm; line-height: 1.05; margin-top: .5mm; }
   .qr { width: 56mm; height: 56mm; padding: 2.2mm; background: #fff; border: .2mm solid #d2dbe7; border-radius: 1mm; margin-top: .6mm; }
   .qr svg { width: 100%; height: 100%; display: block; }
   .url { font: 500 2.6mm "IBM Plex Mono", ui-monospace, monospace; color: #55606f; }

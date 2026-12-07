@@ -21,7 +21,7 @@ const ROJO = "#0a66b2";
 const VERDE = "#00386b";
 const ORO = "#C9A462";
 const CREMA = "#F7F2E7";
-const serif = "'Montserrat', 'Segoe UI', sans-serif";
+const serif = "'Satoshi', 'Segoe UI', sans-serif";
 const mono = "'IBM Plex Mono', Consolas, monospace";
 
 function circulo(n, mm) {
@@ -35,7 +35,7 @@ function circulo(n, mm) {
   <circle cx="50" cy="50" r="43.5" fill="none" stroke="${ORO}" stroke-width=".9"/>
   <circle cx="50" cy="50" r="41.8" fill="none" stroke="${ORO}" stroke-width=".35"/>
   <text x="50" y="22" text-anchor="middle" font-family="${mono}" font-size="5.4" font-weight="500" letter-spacing=".9" fill="#D6B676">PANETÓN Nº</text>
-  <text x="50" y="66.5" text-anchor="middle" font-family="${serif}" font-size="${n > 9 ? 43 : 48}" fill="${CREMA}">${n}</text>
+  <text x="50" y="66.5" text-anchor="middle" font-family="${serif}" font-weight="900" font-size="${n > 9 ? 43 : 48}" fill="${CREMA}">${n}</text>
   ${marca}
   <text x="50" y="82.5" text-anchor="middle" font-family="${serif}" font-size="6.2" font-style="italic" fill="#D6B676">Panetón Taste</text>
 </svg>`;
@@ -59,7 +59,8 @@ const html = `<!doctype html>
 <title>Panetón Taste — Números para las fuentes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,401,500,700,900,901&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
