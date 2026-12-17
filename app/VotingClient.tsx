@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
+import AdminAcceso from "@/components/AdminAcceso";
 import Hero from "@/components/Hero";
 import Registro from "@/components/Registro";
 import { getSupabase } from "@/lib/supabase";
@@ -91,6 +92,7 @@ export default function VotingClient() {
       <>
         <Hero chips={chips} />
         <Registro onRegistrado={recargar} />
+        <AdminAcceso />
       </>
     );
   }
@@ -173,6 +175,8 @@ export default function VotingClient() {
           })}
         </ul>
       )}
+
+      <AdminAcceso />
     </>
   );
 }

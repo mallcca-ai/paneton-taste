@@ -1844,7 +1844,8 @@ body {
 }
 
 .config-bar .btn-line,
-.results-head .btn-line {
+.results-head .btn-line,
+.admin-access .btn-line {
   color: #eef4fc;
   border-color: #c3ceda;
 }
@@ -1874,4 +1875,22 @@ body {
 
 .results-head .live-dot.is-live {
   background: #fff;
+}
+
+.admin-access {
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-access .sheet-error {
+  color: #ffc2bc;
+}
+
+@media print {
+  .admin-access {
+    display: none;
+  }
 }
