@@ -1914,3 +1914,39 @@ body {
 .link-danger:hover {
   color: #7f1914;
 }
+
+.add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.add-form .field > span {
+  color: var(--muted);
+}
+
+.add-form .btn-pine {
+  background: var(--silver-metal);
+  color: #00386b;
+}
+
+.add-form .sheet-error,
+.add-form .add-ok {
+  grid-column: 1 / -1;
+}
+
+.add-form .sheet-error {
+  color: #ffc2bc;
+}
+
+.add-ok {
+  font: 500 14px var(--sans);
+  color: #bfe8c9;
+}
+
+@media print {
+  .add-form {
+    display: none;
+  }
+}

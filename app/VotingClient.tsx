@@ -15,7 +15,7 @@ const NOTAS = Array.from({ length: NOTA_MAX - NOTA_MIN + 1 }, (_, i) => NOTA_MIN
 const numero = (p: Paneton, i: number) => p.orden || i + 1;
 
 export default function VotingClient() {
-  const { panetones, cargando, error } = usePanetones();
+  const { panetones, cargando, error } = usePanetones({ live: true });
   const { estado, error: errorEstado, setEstado, recargar } = useVotante();
   const [guardando, setGuardando] = useState<Set<number>>(new Set());
   const [errores, setErrores] = useState<Record<number, string>>({});

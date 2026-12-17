@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { NOTA_MAX, promedio, type PanelResultado } from "@/lib/types";
@@ -18,6 +18,9 @@ export default function ResultsClient() {
   const [error, setError] = useState<string | null>(null);
   const [actualizado, setActualizado] = useState("");
   const [criterio, setCriterio] = useState<Criterio>("puntos");
+  const [nuevo, setNuevo] = useState("");
+  const [agregando, setAgregando] = useState(false);
+  const [avisoAgregar, setAvisoAgregar] = useState("");
 
   useEffect(() => {
     setClave(new URLSearchParams(window.location.search).get("clave") ?? "");
@@ -71,6 +74,30 @@ export default function ResultsClient() {
       window.alert("No se pudo eliminar. Inténtalo de nuevo.");
       return;
     }
+    await cargar();
+  }
+
+  async function agregar(e: FormEvent) {
+    e.preventDefault();
+    const nombre = nuevo.trim();
+    if (!clave || !nombre || agregando) return;
+    setAgregando(true);
+    setAvisoAgregar("");
+    const { data, error: rpcError } = await getSupabase().rpc("agregar_paneton", { p_clave: clave, p_nombre: nombre });
+    setAgregando(false);
+    const res = data as { ok: boolean; codigo?: string } | null;
+    if (rpcError || !res?.ok) {
+      setAvisoAgregar(
+        res?.codigo === "repetido"
+          ? "Ese panetón ya está en la lista."
+          : res?.codigo === "datos_invalidos"
+            ? "Escribe un nombre de 2 a 120 caracteres."
+            : "No se pudo agregar. Inténtalo de nuevo."
+      );
+      return;
+    }
+    setNuevo("");
+    setAvisoAgregar(`✓ Agregado: ${nombre}`);
     await cargar();
   }
 
@@ -162,6 +189,30 @@ export default function ResultsClient() {
               );
             })}
           </ol>
+
+          <form className="add-form" onSubmit={agregar}>
+            <label className="field">
+              <span>Agregar un panetón</span>
+              <input
+                type="text"
+                value={nuevo}
+                maxLength={120}
+                placeholder="p. ej. Panetón Wong"
+                onChange={(ev) => {
+                  setNuevo(ev.target.value);
+                  setAvisoAgregar("");
+                }}
+              />
+            </label>
+            <button type="submit" className="btn btn-pine" disabled={!nuevo.trim() || agregando}>
+              {agregando ? "Agregando…" : "Agregar"}
+            </button>
+            {avisoAgregar && (
+              <span className={avisoAgregar.startsWith("✓") ? "add-ok" : "sheet-error"} role="status">
+                {avisoAgregar}
+              </span>
+            )}
+          </form>
         </div>
 
         <div className="panel-col">
