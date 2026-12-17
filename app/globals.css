@@ -1926,7 +1926,16 @@ body {
   cursor: pointer;
 }
 
-.link-edit:hover {
+.is-editable {
+  cursor: pointer;
+}
+
+.is-editable .link-edit {
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.is-editable:hover .link-edit {
   opacity: 1;
 }
 

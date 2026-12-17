@@ -233,11 +233,15 @@ export default function ResultsClient() {
                       )}
                     </form>
                   ) : (
-                    <span className="rank-name">
-                      {p.nombre}{" "}
-                      <button type="button" className="link-edit" onClick={() => empezarEdicion(p.id, p.nombre)}>
-                        Editar
-                      </button>
+                    <span
+                      className="rank-name is-editable"
+                      role="button"
+                      tabIndex={0}
+                      title="Toca para editar el nombre"
+                      onClick={() => empezarEdicion(p.id, p.nombre)}
+                      onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && empezarEdicion(p.id, p.nombre)}
+                    >
+                      {p.nombre} <span className="link-edit">✎ Editar</span>
                     </span>
                   )}
                   <span className="rank-count">
