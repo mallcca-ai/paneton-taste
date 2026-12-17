@@ -21,6 +21,7 @@ En el SQL Editor:
 4. [`supabase/borrar-votantes.sql`](supabase/borrar-votantes.sql): habilita el botón **Eliminar** de los resultados (borra a una persona, sus notas y las resta del ranking).
 
 5. [`supabase/agregar-paneton.sql`](supabase/agregar-paneton.sql): habilita el formulario **Agregar un panetón** de los resultados (le asigna el siguiente número y aparece en la votación).
+6. [`supabase/renombrar-paneton.sql`](supabase/renombrar-paneton.sql): habilita el botón **Editar** junto a cada panetón en los resultados (cambia su nombre sin perder los votos).
 
 Las inscripciones de la etapa anterior quedan guardadas en la tabla `aportes` (la app ya no la usa).
 

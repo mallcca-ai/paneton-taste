@@ -1915,6 +1915,50 @@ body {
   color: #7f1914;
 }
 
+.link-edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+  font: 500 12px var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.is-editable {
+  cursor: pointer;
+}
+
+.is-editable .link-edit {
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.is-editable:hover .link-edit {
+  opacity: 1;
+}
+
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rename-form input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--muted);
+  font: inherit;
+}
+
+.rename-form .sheet-error {
+  flex-basis: 100%;
+}
+
 .add-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1946,6 +1990,7 @@ body {
 }
 
 @media print {
+  .link-edit,
   .add-form {
     display: none;
   }

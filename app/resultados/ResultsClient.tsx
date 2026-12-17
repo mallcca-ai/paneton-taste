@@ -21,6 +21,10 @@ export default function ResultsClient() {
   const [nuevo, setNuevo] = useState("");
   const [agregando, setAgregando] = useState(false);
   const [avisoAgregar, setAvisoAgregar] = useState("");
+  const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [nombreEditado, setNombreEditado] = useState("");
+  const [guardandoNombre, setGuardandoNombre] = useState(false);
+  const [avisoEditar, setAvisoEditar] = useState("");
 
   useEffect(() => {
     setClave(new URLSearchParams(window.location.search).get("clave") ?? "");
@@ -101,6 +105,39 @@ export default function ResultsClient() {
     await cargar();
   }
 
+  function empezarEdicion(id: number, nombre: string) {
+    setEditandoId(id);
+    setNombreEditado(nombre);
+    setAvisoEditar("");
+  }
+
+  async function guardarNombre(e: FormEvent) {
+    e.preventDefault();
+    const nombre = nombreEditado.trim();
+    if (!clave || editandoId === null || guardandoNombre) return;
+    setGuardandoNombre(true);
+    setAvisoEditar("");
+    const { data, error: rpcError } = await getSupabase().rpc("renombrar_paneton", {
+      p_clave: clave,
+      p_id: editandoId,
+      p_nombre: nombre,
+    });
+    setGuardandoNombre(false);
+    const res = data as { ok: boolean; codigo?: string } | null;
+    if (rpcError || !res?.ok) {
+      setAvisoEditar(
+        res?.codigo === "repetido"
+          ? "Ya existe otro panetón con ese nombre."
+          : res?.codigo === "datos_invalidos"
+            ? "Escribe un nombre de 2 a 120 caracteres."
+            : "No se pudo guardar. Inténtalo de nuevo."
+      );
+      return;
+    }
+    setEditandoId(null);
+    await cargar();
+  }
+
   const totalPanetones = datos.panetones.length;
   const valor = (p: Datos["panetones"][number]) =>
     criterio === "puntos" ? p.suma_puntos : criterio === "probados" ? p.total_votos : (promedio(p) ?? 0);
@@ -169,9 +206,44 @@ export default function ResultsClient() {
               return (
                 <li key={p.id} className={`rank-row${lidera ? " is-lead" : ""}`}>
                   <span className="rank-pos">{i + 1}</span>
-                  <span className="rank-name">
-                    {p.nombre}
-                  </span>
+                  {editandoId === p.id ? (
+                    <form className="rank-name rename-form" onSubmit={guardarNombre}>
+                      <input
+                        type="text"
+                        value={nombreEditado}
+                        maxLength={120}
+                        autoFocus
+                        aria-label={`Nombre del panetón Nº ${p.orden}`}
+                        onChange={(ev) => {
+                          setNombreEditado(ev.target.value);
+                          setAvisoEditar("");
+                        }}
+                        onKeyDown={(ev) => ev.key === "Escape" && setEditandoId(null)}
+                      />
+                      <button type="submit" className="btn btn-pine" disabled={!nombreEditado.trim() || guardandoNombre}>
+                        {guardandoNombre ? "Guardando…" : "Guardar"}
+                      </button>
+                      <button type="button" className="link-edit" onClick={() => setEditandoId(null)}>
+                        Cancelar
+                      </button>
+                      {avisoEditar && (
+                        <span className="sheet-error" role="alert">
+                          {avisoEditar}
+                        </span>
+                      )}
+                    </form>
+                  ) : (
+                    <span
+                      className="rank-name is-editable"
+                      role="button"
+                      tabIndex={0}
+                      title="Toca para editar el nombre"
+                      onClick={() => empezarEdicion(p.id, p.nombre)}
+                      onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && empezarEdicion(p.id, p.nombre)}
+                    >
+                      {p.nombre} <span className="link-edit">✎ Editar</span>
+                    </span>
+                  )}
                   <span className="rank-count">
                     <b>{criterio === "puntos" ? `${p.suma_puntos} pts` : criterio === "probados" ? votos : (prom?.toFixed(2) ?? "—")}</b>
                     <span>
