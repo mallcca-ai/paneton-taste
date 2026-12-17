@@ -1,19 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEvento } from "@/lib/useEvento";
 import { EVENTO } from "@/lib/config";
 
-const ENLACES = [
-  { href: "/votar", label: "Votar" },
-];
-
 export default function Header() {
-  const ruta = usePathname();
-  const { abierta } = useEvento();
-  const enlaces = abierta ? ENLACES : [];
-
   return (
     <header className="site-header">
       <div className="header-stripe" aria-hidden="true" />
@@ -30,20 +20,6 @@ export default function Header() {
           </span>
         </Link>
       </div>
-      {enlaces.length > 0 && (
-      <nav className="header-nav" aria-label="Secciones">
-        {enlaces.map((e) => (
-          <Link
-            key={e.href}
-            href={e.href}
-            className="nav-link"
-            aria-current={ruta?.startsWith(e.href) ? "page" : undefined}
-          >
-            {e.label}
-          </Link>
-        ))}
-      </nav>
-      )}
     </header>
   );
 }

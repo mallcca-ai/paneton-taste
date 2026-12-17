@@ -4,18 +4,21 @@ Aplicación web (Next.js + Supabase) para la cata navideña de panetones de **Fl
 
 | Ruta | Para qué sirve |
 | ---- | -------------- |
-| `/` | **Inscripciones:** nombre o seudónimo y panetón que se traerá, con la lista de los ya anotados (no admite repetidos). **Votación abierta:** registro de seudónimo para votar. |
-| `/votar` | Cata a ciegas: panetones identificados solo por número, nota del 1 al 10. |
-| `/configuracion?clave=…` | Organizador: abre la votación (sortea los números), muestra qué número va en cada panetón y permite volver a inscripciones si aún no hay votos. |
+| `/` | **Votación:** la persona elige un seudónimo (solo la primera vez) y califica cada panetón del 1 al 10, a ciegas y por número. |
+| `/configuracion?clave=…` | Organizador: qué marca es cada número (se puede reordenar o sortear de nuevo). |
 | `/resultados?clave=…` | Organizador: ranking en vivo. **Revelar nombres** pide la contraseña `PASS_REVELAR` de `app/resultados/ResultsClient.tsx`. |
 
 ## Puesta en marcha en Supabase
 
-En el SQL Editor, una sola vez: [`supabase/reinicio-fluor.sql`](supabase/reinicio-fluor.sql). **Borra para siempre** seudónimos, notas, panetones y marcas.
+En el SQL Editor:
+
+1. [`supabase/reinicio-fluor.sql`](supabase/reinicio-fluor.sql), una sola vez. **Borra para siempre** seudónimos, notas, panetones y marcas.
+2. [`supabase/panetones-fluor.sql`](supabase/panetones-fluor.sql): crea los 12 números y sortea las marcas. Se puede repetir para volver a sortear, siempre que aún no haya notas.
+
+Las inscripciones de la etapa anterior quedan guardadas en la tabla `aportes` (la app ya no la usa).
 
 En un proyecto Supabase nuevo, ejecuta antes y en este orden: `schema.sql`, `panel.sql` (reemplaza `__CLAVE__` por tu clave secreta) y `marcas.sql`. Si vuelves a ejecutar `panel.sql`, ejecuta después `marcas.sql`.
 
-Para corregir o borrar una inscripción: **Table Editor → aportes** (antes de abrir la votación).
 
 ## Correr en local
 

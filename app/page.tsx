@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import HomeClient from "./HomeClient";
+import VotingClient from "./VotingClient";
 
 const TITULO = "Panetón Taste · Fluor";
-const DESCRIPCION = "Anota el panetón que traerás y mira los que ya están, para no repetir.";
+const DESCRIPCION = "Cata a ciegas de panetones: califica cada uno del 1 al 10.";
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HomeClient />;
+  return <VotingClient />;
 }

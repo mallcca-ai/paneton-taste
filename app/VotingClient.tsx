@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import Hero from "@/components/Hero";
-import { useEvento } from "@/lib/useEvento";
+import Registro from "@/components/Registro";
 import { getSupabase } from "@/lib/supabase";
 import { NOTA_MAX, NOTA_MIN, type CalificarResultado, type Paneton } from "@/lib/types";
 import { usePanetones } from "@/lib/usePanetones";
@@ -15,24 +14,12 @@ const NOTAS = Array.from({ length: NOTA_MAX - NOTA_MIN + 1 }, (_, i) => NOTA_MIN
 const numero = (p: Paneton, i: number) => p.orden || i + 1;
 
 export default function VotingClient() {
-  const router = useRouter();
-  const { abierta } = useEvento();
   const { panetones, cargando, error } = usePanetones();
-  const { estado, error: errorEstado, setEstado } = useVotante();
+  const { estado, error: errorEstado, setEstado, recargar } = useVotante();
   const [guardando, setGuardando] = useState<Set<number>>(new Set());
   const [errores, setErrores] = useState<Record<number, string>>({});
 
   const registrado = estado?.registrado === true ? estado : null;
-
-  // Mientras haya inscripciones no se vota.
-  useEffect(() => {
-    if (abierta === false) router.replace("/");
-  }, [abierta, router]);
-
-  // Sin registro => volver a la portada para elegir el seudónimo.
-  useEffect(() => {
-    if (estado && !estado.registrado) router.replace("/");
-  }, [estado, router]);
 
   const notas = registrado?.calificaciones ?? {};
   const calificados = panetones.filter((p) => notas[String(p.id)] !== undefined).length;
@@ -66,7 +53,7 @@ export default function VotingClient() {
       const res = data as CalificarResultado;
       if (!res.ok) {
         poner(anterior);
-        if (res.codigo === "no_registrado") router.replace("/");
+        if (res.codigo === "no_registrado") void recargar();
         else setErrores((e) => ({ ...e, [p.id]: "No se pudo guardar esta nota. Inténtalo de nuevo." }));
       }
     } catch {
@@ -87,8 +74,6 @@ export default function VotingClient() {
   ];
   const fallo = error ?? errorEstado;
 
-  if (abierta === false) return <Hero chips={chips} />;
-
   if (fallo) {
     return (
       <>
@@ -96,6 +81,16 @@ export default function VotingClient() {
         <div style={{ marginTop: 20 }}>
           <ConfigNotice error={fallo} />
         </div>
+      </>
+    );
+  }
+
+  // Primera vez en este celular: elegir seudónimo y quedarse en la misma página.
+  if (estado && !estado.registrado) {
+    return (
+      <>
+        <Hero chips={chips} />
+        <Registro onRegistrado={recargar} />
       </>
     );
   }

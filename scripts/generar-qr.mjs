@@ -29,12 +29,12 @@ const tarjeta = `
   <main>
     <div class="kicker">CATA NAVIDE&Ntilde;A</div>
     <div class="title">Panet&oacute;n Taste</div>
-    <div class="cta">Escanea y participa</div>
+    <div class="cta">Escanea y califica</div>
     <div class="qr">${svg}</div>
     <div class="url">${visible}</div>
   </main>
   <footer>
-    <div><i>1</i>Anota tu panet&oacute;n</div>
+    <div><i>1</i>Elige tu seud&oacute;nimo</div>
     <div><i>2</i>Prueba a ciegas</div>
     <div><i>3</i>Califica del 1 al 10</div>
   </footer>
