@@ -35,7 +35,7 @@ export default function AdminAcceso() {
     <section className="admin-access">
       {!abierto ? (
         <button type="button" className="btn btn-line" onClick={() => setAbierto(true)}>
-          Ver resultados (admin)
+          Ver resultados
         </button>
       ) : (
         <form className="pass-form" onSubmit={entrar}>

@@ -1899,3 +1899,18 @@ body {
   font: 500 17px/1.25 var(--display);
   color: var(--ink);
 }
+
+.link-danger {
+  align-self: flex-end;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #b3261e;
+  font: 500 12px var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-danger:hover {
+  color: #7f1914;
+}

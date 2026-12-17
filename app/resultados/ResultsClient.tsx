@@ -62,6 +62,18 @@ export default function ResultsClient() {
   if (error && !datos) return <ConfigNotice error={error} />;
   if (!datos) return <div className="skeleton" style={{ minHeight: 320 }} aria-busy="true" />;
 
+  async function eliminar(username: string, catados: number) {
+    if (!clave) return;
+    const notas = catados === 1 ? "su nota" : `sus ${catados} notas`;
+    if (!window.confirm(`¿Eliminar a "${username}"? Se borra${catados === 1 ? "" : "n"} ${notas} y se restan del ranking.`)) return;
+    const { data, error: rpcError } = await getSupabase().rpc("eliminar_votante", { p_clave: clave, p_username: username });
+    if (rpcError || !(data as { ok: boolean } | null)?.ok) {
+      window.alert("No se pudo eliminar. Inténtalo de nuevo.");
+      return;
+    }
+    await cargar();
+  }
+
   const totalPanetones = datos.panetones.length;
   const valor = (p: Datos["panetones"][number]) =>
     criterio === "puntos" ? p.suma_puntos : criterio === "probados" ? p.total_votos : (promedio(p) ?? 0);
@@ -171,6 +183,9 @@ export default function ResultsClient() {
                     <b>
                       {c.catados}/{totalPanetones}
                     </b>
+                    <button type="button" className="link-danger" onClick={() => void eliminar(c.username, c.catados)}>
+                      Eliminar
+                    </button>
                   </span>
                   <div className="rank-track">
                     <span className="track-fill" style={{ width: `${(c.catados / Math.max(1, totalPanetones)) * 100}%` }} />
