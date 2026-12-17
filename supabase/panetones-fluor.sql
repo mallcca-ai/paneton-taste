@@ -2,11 +2,11 @@
 --  Panetón Taste · Fluor — LOS 12 PANETONES DE LA CATA
 --  Ejecutar en Supabase → SQL Editor (después de reinicio-fluor.sql).
 --
---  Crea los números 1 al 12 y reparte las marcas AL AZAR (la cata es a
---  ciegas). Qué número es cada marca solo se ve en /configuracion.
+--  Crea los 12 panetones, numerados en el orden de la lista. Los nombres son
+--  públicos: la votación y los resultados los muestran.
 --
 --  No toca las inscripciones (tabla aportes) ni los seudónimos ya
---  registrados. Se puede repetir para volver a sortear, pero se detiene
+--  registrados. Se puede repetir, pero se detiene
 --  si ya hay notas, para no perder votos.
 -- =====================================================================
 
@@ -22,7 +22,7 @@ begin
   truncate table public.panetones restart identity cascade;  -- las marcas se borran en cascada
 
   for r in
-    select marca, (row_number() over (order by random()))::int as n
+    select marca, n::int
       from unnest(array[
         'Panetón Bimbo',
         'Panetón Todinno',
@@ -36,10 +36,10 @@ begin
         'Panetón Buon Natale',
         'Panetón Donofrio Tradicional',
         'Panetón de la Mora'
-      ]) as marca
-     order by 2
+      ]) with ordinality as t(marca, n)
+     order by n
   loop
-    insert into public.panetones (nombre, orden) values ('Panetón Nº ' || r.n, r.n) returning id into v_id;
+    insert into public.panetones (nombre, orden) values (r.marca, r.n) returning id into v_id;
     insert into public.paneton_marcas (paneton_id, marca) values (v_id, r.marca);
   end loop;
 

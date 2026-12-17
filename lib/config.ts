@@ -10,5 +10,5 @@ export const EVENTO = {
   logoSrc: "/fluor.png",
   logoAlt: "Fluor",
   intro:
-    "Cata a ciegas: cada panetón lleva solo un número en su palito. Pruébalos todos y ponle una nota del 1 al 10 a cada uno. Gana el mejor promedio. ¡Espíritu navideño obligatorio!",
+    "Prueba cada panetón y ponle una nota del 1 al 10. Gana el mejor promedio. ¡Espíritu navideño obligatorio!",
 };

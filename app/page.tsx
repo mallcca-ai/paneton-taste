@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import VotingClient from "./VotingClient";
 
 const TITULO = "Panetón Taste · Fluor";
-const DESCRIPCION = "Cata a ciegas de panetones: califica cada uno del 1 al 10.";
+const DESCRIPCION = "Cata de panetones: califica cada uno del 1 al 10.";
 
 export const metadata: Metadata = {
   title: TITULO,

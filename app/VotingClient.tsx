@@ -109,8 +109,8 @@ export default function VotingClient() {
         </span>
         <h2>Pon una nota a cada panetón</h2>
         <p>
-          Los panetones son anónimos: busca el número en el palito y califícalo del {NOTA_MIN} al {NOTA_MAX}. Puedes
-          cambiar una nota cuando quieras; tócala de nuevo para quitarla.
+          Prueba cada panetón y califícalo del {NOTA_MIN} al {NOTA_MAX}. Puedes cambiar una nota cuando quieras; tócala de
+          nuevo para quitarla.
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export default function VotingClient() {
                 <div className="rate-head">
                   <span className={`flag is-small${i % 2 === 1 ? " is-green" : ""}`}>{numero(p, i)}</span>
                   <div className="rate-title">
-                    <span className="paneton-code">PANETÓN Nº {numero(p, i)}</span>
+                    <span className="rate-name">{p.nombre}</span>
                     <span className="rate-state">
                       {ocupado ? "Guardando…" : nota !== undefined ? `Tu nota: ${nota}` : "Sin calificar"}
                     </span>

@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ConfigNotice from "@/components/ConfigNotice";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { NOTA_MAX, promedio, type PanelResultado } from "@/lib/types";
 
 const REFRESCO_MS = 4000;
-// Contraseña para revelar los nombres (freno para evitar revelarlos por accidente).
-const PASS_REVELAR = "12345";
 type Datos = Extract<PanelResultado, { ok: true }>;
 type Criterio = "puntos" | "promedio" | "probados";
 const CRITERIOS: Record<Criterio, string> = { puntos: "Puntos", promedio: "Promedio", probados: "Más probados" };
@@ -20,10 +18,6 @@ export default function ResultsClient() {
   const [error, setError] = useState<string | null>(null);
   const [actualizado, setActualizado] = useState("");
   const [criterio, setCriterio] = useState<Criterio>("puntos");
-  const [verNombres, setVerNombres] = useState(false);
-  const [pidiendo, setPidiendo] = useState(false);
-  const [pass, setPass] = useState("");
-  const [passMala, setPassMala] = useState(false);
 
   useEffect(() => {
     setClave(new URLSearchParams(window.location.search).get("clave") ?? "");
@@ -67,24 +61,6 @@ export default function ResultsClient() {
   }
   if (error && !datos) return <ConfigNotice error={error} />;
   if (!datos) return <div className="skeleton" style={{ minHeight: 320 }} aria-busy="true" />;
-
-  function alternarNombres() {
-    if (verNombres) setVerNombres(false);
-    else setPidiendo((v) => !v);
-    setPass("");
-    setPassMala(false);
-  }
-
-  function revelar(e: FormEvent) {
-    e.preventDefault();
-    if (pass !== PASS_REVELAR) {
-      setPassMala(true);
-      return;
-    }
-    setVerNombres(true);
-    setPidiendo(false);
-    setPass("");
-  }
 
   const totalPanetones = datos.panetones.length;
   const valor = (p: Datos["panetones"][number]) =>
@@ -146,37 +122,6 @@ export default function ResultsClient() {
               ))}
             </div>
           </div>
-          <div className="panel-tools">
-            <button type="button" className="btn btn-cran" onClick={alternarNombres}>
-              {verNombres ? "Ocultar nombres" : pidiendo ? "Cancelar" : "Revelar nombres"}
-            </button>
-            {pidiendo && !verNombres && (
-              <form className="pass-form" onSubmit={revelar}>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  autoFocus
-                  value={pass}
-                  onChange={(e) => {
-                    setPass(e.target.value);
-                    setPassMala(false);
-                  }}
-                  placeholder="Contraseña"
-                  aria-label="Contraseña para revelar los nombres"
-                  aria-invalid={passMala || undefined}
-                />
-                <button type="submit" className="btn btn-pine" disabled={!pass}>
-                  Confirmar
-                </button>
-              </form>
-            )}
-            {passMala && (
-              <span className="sheet-error" role="alert">
-                Contraseña incorrecta.
-              </span>
-            )}
-          </div>
           <ol className="rank-list">
             {ranking.map((p, i) => {
               const prom = promedio(p);
@@ -187,7 +132,6 @@ export default function ResultsClient() {
                   <span className="rank-pos">{i + 1}</span>
                   <span className="rank-name">
                     {p.nombre}
-                    {verNombres && <span className="rank-brand">{p.marca || "Sin asignar"}</span>}
                   </span>
                   <span className="rank-count">
                     <b>{criterio === "puntos" ? `${p.suma_puntos} pts` : criterio === "probados" ? votos : (prom?.toFixed(2) ?? "—")}</b>

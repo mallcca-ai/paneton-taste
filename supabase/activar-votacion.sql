@@ -2,7 +2,7 @@
 --  ACTIVAR LA VOTACIÓN (todo en uno): copiar y pegar TODO en el SQL Editor
 --  de Supabase y pulsar Run.
 --
---  1) Crea los 12 panetones con las marcas sorteadas al azar.
+--  1) Crea los 12 panetones con su nombre visible.
 --  2) Fija la contraseña del organizador: 123456789.
 --  No toca las inscripciones ni los seudónimos. Se detiene si ya hay notas.
 -- =====================================================================
@@ -19,7 +19,7 @@ begin
   truncate table public.panetones restart identity cascade;  -- las marcas se borran en cascada
 
   for r in
-    select marca, (row_number() over (order by random()))::int as n
+    select marca, n::int
       from unnest(array[
         'Panetón Bimbo',
         'Panetón Todinno',
@@ -33,10 +33,10 @@ begin
         'Panetón Buon Natale',
         'Panetón Donofrio Tradicional',
         'Panetón de la Mora'
-      ]) as marca
-     order by 2
+      ]) with ordinality as t(marca, n)
+     order by n
   loop
-    insert into public.panetones (nombre, orden) values ('Panetón Nº ' || r.n, r.n) returning id into v_id;
+    insert into public.panetones (nombre, orden) values (r.marca, r.n) returning id into v_id;
     insert into public.paneton_marcas (paneton_id, marca) values (v_id, r.marca);
   end loop;
 

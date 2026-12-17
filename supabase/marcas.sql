@@ -4,7 +4,7 @@
 --  No borra inscritos ni votos. Se puede repetir.
 -- =====================================================================
 
--- Tabla aparte y sin acceso público: la cata es a ciegas.
+-- Tabla aparte y sin acceso público (nombre original de cada panetón, para el organizador).
 create table if not exists public.paneton_marcas (
   paneton_id bigint primary key references public.panetones (id) on delete cascade,
   marca      text   not null default '' check (char_length(marca) <= 160)
@@ -54,7 +54,10 @@ begin
 
   for r in select * from json_to_recordset(p_items) as x(id bigint, marca text, activo boolean)
   loop
-    update panetones set activo = coalesce(r.activo, true) where id = r.id;
+    update panetones
+       set activo = coalesce(r.activo, true),
+           nombre = coalesce(nullif(left(btrim(coalesce(r.marca, '')), 120), ''), nombre)
+     where id = r.id;
     if found then
       insert into paneton_marcas (paneton_id, marca)
       values (r.id, left(btrim(coalesce(r.marca, '')), 160))

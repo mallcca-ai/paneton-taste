@@ -35,7 +35,7 @@ const tarjeta = `
   </main>
   <footer>
     <div><i>1</i>Elige tu seud&oacute;nimo</div>
-    <div><i>2</i>Prueba a ciegas</div>
+    <div><i>2</i>Prueba cada panet&oacute;n</div>
     <div><i>3</i>Califica del 1 al 10</div>
   </footer>
 </div>`;

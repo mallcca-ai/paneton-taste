@@ -1894,3 +1894,8 @@ body {
     display: none;
   }
 }
+
+.rate-name {
+  font: 500 17px/1.25 var(--display);
+  color: var(--ink);
+}
